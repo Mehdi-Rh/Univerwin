@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+**/generated/
+apps/api/src/shared/db/types.ts
+# Hand-written deliverable docs, formatted by hand
+*.md
