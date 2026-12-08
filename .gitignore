@@ -2,3 +2,14 @@
 docs/
 # Local agent instructions, not part of the deliverable
 CLAUDE.local.md
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store

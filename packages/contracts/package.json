@@ -1,0 +1,13 @@
+{
+  "name": "@univerwin/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "tsp compile src/main.tsp"
+  },
+  "devDependencies": {
+    "@typespec/compiler": "^1.18.1",
+    "@typespec/http": "^1.18.0",
+    "@typespec/openapi3": "^1.18.0"
+  }
+}

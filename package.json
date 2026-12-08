@@ -1,0 +1,37 @@
+{
+  "name": "univerwin-academy",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
+    "gen": "pnpm -r --if-present gen",
+    "check": "bash scripts/check-migrations.sh && bash scripts/check-css.sh",
+    "check:gen": "bash scripts/check-generated.sh",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:int": "vitest run --project int",
+    "test:related": "bash scripts/test-related.sh",
+    "test:critical": "vitest run -t @critical --passWithNoTests",
+    "test:e2e": "pnpm --filter @univerwin/web test:e2e",
+    "test:screens": "pnpm --filter @univerwin/web test:screens",
+    "verify": "pnpm lint && pnpm typecheck && pnpm check && pnpm check:gen && pnpm test",
+    "verify:ci": "pnpm lint && pnpm typecheck && pnpm check && pnpm check:gen && pnpm test:critical && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}
