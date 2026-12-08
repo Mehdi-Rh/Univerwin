@@ -28,8 +28,7 @@ export function decodeCursor(raw: string): Cursor {
   }
 }
 
-// Rows strictly after the cursor when sorted by (sortColumn, idColumn). A timestamp sort key
-// must be selected as text (`col::text`): a JS Date drops the microseconds and breaks the keyset.
+// Select a timestamp sort key as `col::text`: a JS Date drops microseconds and breaks the keyset.
 export function afterCursor(
   sortColumn: string,
   idColumn: string,

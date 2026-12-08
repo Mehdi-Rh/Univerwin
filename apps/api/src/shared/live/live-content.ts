@@ -1,8 +1,7 @@
 import type { Kysely } from 'kysely';
 import type { DB } from '../db/types.js';
 
-// A-13: an item is live when neither it nor any parent is soft-deleted. Every reader of
-// content starts from these, so no query forgets a parent's deleted_at (R-DB-07).
+// A-13, R-DB-07: live = neither the item nor any parent is soft-deleted; readers start here.
 
 export function liveCourses(db: Kysely<DB>) {
   return db.selectFrom('courses').where('courses.deletedAt', 'is', null);
