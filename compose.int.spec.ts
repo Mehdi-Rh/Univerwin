@@ -132,7 +132,7 @@ describe('docker compose stack', () => {
     for (const path of ['/v1/compose-probe', '/admin/v1/compose-probe']) {
       const res = await fetch(`${webOrigin}${path}`);
       expect(res.status).toBe(404);
-      expect(await res.json()).toMatchObject({ message: `Cannot GET ${path}` });
+      expect(await res.json()).toMatchObject({ status: 404, code: 'route_not_found' });
     }
     const spa = await fetch(`${webOrigin}/admin/courses`);
     expect(spa.status).toBe(200);
