@@ -1,0 +1,151 @@
+name: univerwin
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-univerwin}:${POSTGRES_PASSWORD:-univerwin-dev}@postgres:5432/${POSTGRES_DB:-univerwin}?sslmode=disable
+  VALKEY_URL: redis://valkey:6379
+  # Internal host for the API and worker; browser URLs are signed for the public host (05-architecture).
+  S3_INTERNAL_ENDPOINT: http://minio:9000
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-univerwin-media}
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-univerwin}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-univerwin-dev-secret}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
+x-app-depends: &app-depends
+  migrate:
+    condition: service_completed_successfully
+  minio-init:
+    condition: service_completed_successfully
+  valkey:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-univerwin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-univerwin-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-univerwin}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  minio:
+    # The official MinIO images are no longer published; Chainguard builds MinIO (with mc) from source.
+    image: cgr.dev/chainguard/minio:latest
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-univerwin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-univerwin-dev-secret}
+      # MinIO has no bucket-level CORS; this server setting lets only the web origin PUT/GET from the browser.
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      MC_CONFIG_DIR: /tmp/.mc
+      MC_HOST_local: http://${MINIO_ROOT_USER:-univerwin}:${MINIO_ROOT_PASSWORD:-univerwin-dev-secret}@localhost:9000
+    ports:
+      - ${MINIO_PORT:-9000}:9000
+      - ${MINIO_CONSOLE_PORT:-9001}:9001
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-univerwin-media}
+      MC_CONFIG_DIR: /tmp/.mc
+      MC_HOST_local: http://${MINIO_ROOT_USER:-univerwin}:${MINIO_ROOT_PASSWORD:-univerwin-dev-secret}@minio:9000
+    entrypoint: ['sh', '-c']
+    command:
+      ['mc mb --ignore-existing "local/$$S3_BUCKET" && mc anonymous set none "local/$$S3_BUCKET"']
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-univerwin}:${POSTGRES_PASSWORD:-univerwin-dev}@postgres:5432/${POSTGRES_DB:-univerwin}?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      DBMATE_NO_DUMP_SCHEMA: 'true'
+    volumes:
+      - ./db/migrations:/db/migrations:ro
+    # dbmate fails on an empty folder; drop this guard once the first migration exists (task 04).
+    entrypoint: ['sh', '-c']
+    command: ['ls /db/migrations/*.sql >/dev/null 2>&1 || exit 0; dbmate --wait up']
+
+  seed:
+    # Same image as api (built there), different command.
+    image: univerwin-api
+    pull_policy: never
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+    environment: *app-env
+    # Placeholder until the seed exists (task 33).
+    command: ['node', '-e', "console.log('seed: nothing to seed yet')"]
+
+  api:
+    image: univerwin-api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on: *app-depends
+    environment:
+      <<: *app-env
+      PORT: 3000
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/').catch(() => process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    image: univerwin-api
+    pull_policy: never
+    depends_on: *app-depends
+    environment: *app-env
+    command: ['node', 'dist/worker.js']
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+      # The app is ready to use once the seed has run.
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - ${WEB_PORT:-8080}:80
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres-data:
+  minio-data:
