@@ -89,9 +89,7 @@ services:
       DBMATE_NO_DUMP_SCHEMA: 'true'
     volumes:
       - ./db/migrations:/db/migrations:ro
-    # dbmate fails on an empty folder; drop this guard once the first migration exists (task 04).
-    entrypoint: ['sh', '-c']
-    command: ['ls /db/migrations/*.sql >/dev/null 2>&1 || exit 0; dbmate --wait up']
+    command: ['--wait', 'up']
 
   seed:
     # Same image as api (built there), different command.
