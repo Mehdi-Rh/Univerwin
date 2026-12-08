@@ -1,0 +1,16 @@
+#!/bin/sh
+# R-GT-01..03: exactly one line `type(scope): summary`, no body, no trailer.
+pattern='^(feat|fix|perf|refactor|test|docs|chore|ci|build)\([a-z0-9-]+\): .+$'
+
+# Git comment lines (editor template) are not part of the message.
+lines=$(grep -v '^#' "$1" | grep -c .)
+subject=$(grep -v '^#' "$1" | grep . | head -n 1)
+
+if [ "$lines" -ne 1 ]; then
+  echo "commit-msg: the message must be exactly one line (no body, no trailer)." >&2
+  exit 1
+fi
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+  echo "commit-msg: expected 'type(scope): summary' with type in feat|fix|perf|refactor|test|docs|chore|ci|build." >&2
+  exit 1
+fi
