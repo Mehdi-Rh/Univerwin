@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @univerwin/web exec playwright install --with-deps chrome
+      # Every push: high-risk checks only, then the e2e (07-test-strategy §3).
+      - if: github.event_name == 'push'
+        run: pnpm verify:ci
+      # Manual run: the full suite, as before submission (task 36).
+      - if: github.event_name == 'workflow_dispatch'
+        run: pnpm verify && pnpm test:e2e
+      # Task 34 removes this step with the H.264 spike.
+      - run: pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts
