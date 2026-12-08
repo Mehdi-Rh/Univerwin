@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+.git
+docs
+.env
+.env.*
+CLAUDE.local.md
