@@ -352,6 +352,53 @@ paths:
         - forbidden
         - validation_failed
         - service_unavailable
+    get:
+      operationId: Admin_listCourses
+      parameters:
+        - $ref: '#/components/parameters/PageQuery.limit'
+        - $ref: '#/components/parameters/PageQuery.cursor'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/CourseStatus'
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.CourseList'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - validation_failed
+        - service_unavailable
   /admin/v1/courses/{courseId}:
     get:
       operationId: Admin_getCourse
@@ -756,6 +803,151 @@ paths:
         - course_not_found
         - validation_failed
         - service_unavailable
+  /admin/v1/courses/{courseId}/learners:
+    get:
+      operationId: Admin_listCourseLearners
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - $ref: '#/components/parameters/PageQuery.limit'
+        - $ref: '#/components/parameters/PageQuery.cursor'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - progress
+              - lastActivity
+              - name
+            default: lastActivity
+          explode: false
+        - name: order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Admin.CourseLearner'
+                    maxItems: 100
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/courses/{courseId}/learners/{userId}:
+    get:
+      operationId: Admin_getCourseLearner
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.LearnerDetail'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - learner_not_found
+        - validation_failed
+        - service_unavailable
   /admin/v1/courses/{courseId}/publish:
     post:
       operationId: Admin_publishCourse
@@ -815,6 +1007,58 @@ paths:
         - course_not_found
         - validation_failed
         - course_not_publishable
+        - service_unavailable
+  /admin/v1/courses/{courseId}/stats:
+    get:
+      operationId: Admin_getCourseStats
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.CourseStats'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
         - service_unavailable
   /admin/v1/questions/{questionId}:
     patch:
@@ -2077,6 +2321,42 @@ components:
         default: 20
       explode: false
   schemas:
+    Admin.AnsweredOption:
+      type: object
+      required:
+        - optionId
+        - label
+        - isCorrect
+        - selected
+      properties:
+        optionId:
+          $ref: '#/components/schemas/Uuid'
+        label:
+          type: string
+        isCorrect:
+          type: boolean
+        selected:
+          type: boolean
+      description: An option as the learner saw it when answering (from the snapshot).
+    Admin.AnsweredQuestion:
+      type: object
+      required:
+        - questionId
+        - prompt
+        - correct
+        - options
+      properties:
+        questionId:
+          $ref: '#/components/schemas/Uuid'
+        prompt:
+          type: string
+        correct:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.AnsweredOption'
+          maxItems: 10
     Admin.Chapter:
       type: object
       required:
@@ -2110,6 +2390,27 @@ components:
             $ref: '#/components/schemas/Uuid'
           minItems: 1
           maxItems: 50
+    Admin.ChapterStats:
+      type: object
+      required:
+        - chapterId
+        - title
+        - completed
+        - completionRate
+      properties:
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        completed:
+          type: integer
+          format: int32
+          description: Learners who completed every video and passed every required quiz of the chapter (A-15).
+        completionRate:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
     Admin.Course:
       type: object
       required:
@@ -2155,6 +2456,169 @@ components:
             $ref: '#/components/schemas/Admin.Chapter'
           maxItems: 50
       description: The full builder tree, in display order.
+    Admin.CourseLearner:
+      type: object
+      required:
+        - userId
+        - name
+        - email
+        - progressPercent
+        - lastActivityAt
+        - quizzesPassed
+        - quizzesTotal
+        - avgBestScore
+        - bestScores
+      properties:
+        userId:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+        email:
+          type: string
+        progressPercent:
+          $ref: '#/components/schemas/Percent'
+        lastActivityAt:
+          type: string
+          format: date-time
+        quizzesPassed:
+          type: integer
+          format: int32
+        quizzesTotal:
+          type: integer
+          format: int32
+        avgBestScore:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+        bestScores:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.QuizBestScore'
+          maxItems: 1000
+          description: Only quizzes the learner attempted.
+    Admin.CourseList:
+      type: object
+      required:
+        - items
+        - nextCursor
+        - summary
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.CourseListItem'
+          maxItems: 100
+        nextCursor:
+          type: string
+          nullable: true
+        summary:
+          $ref: '#/components/schemas/Admin.CoursesSummary'
+    Admin.CourseListItem:
+      type: object
+      required:
+        - id
+        - title
+        - status
+        - coverUrl
+        - updatedAt
+        - enrolled
+        - active7d
+        - completed
+        - completionRate
+        - avgScore
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/CourseStatus'
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+        enrolled:
+          type: integer
+          format: int32
+        active7d:
+          type: integer
+          format: int32
+          description: Enrolled learners with a progress report or attempt in the last 7 days (D-01).
+        completed:
+          type: integer
+          format: int32
+        completionRate:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+          description: Completed enrolments / all enrolments (D-02).
+        avgScore:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+          description: Mean of each (learner, quiz) best score (D-03).
+    Admin.CourseStats:
+      type: object
+      required:
+        - courseId
+        - enrolled
+        - chapters
+        - quizzes
+        - videos
+      properties:
+        courseId:
+          $ref: '#/components/schemas/Uuid'
+        enrolled:
+          type: integer
+          format: int32
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.ChapterStats'
+          maxItems: 50
+        quizzes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.QuizStats'
+          maxItems: 1000
+          description: 50 chapters × 20 quizzes.
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.VideoStats'
+          maxItems: 2500
+          description: 50 chapters × 50 videos.
+    Admin.CoursesSummary:
+      type: object
+      required:
+        - learners
+        - active7d
+        - avgCompletion
+        - avgScore
+      properties:
+        learners:
+          type: integer
+          format: int32
+        active7d:
+          type: integer
+          format: int32
+        avgCompletion:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+        avgScore:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+      description: Totals over every course, for the admin home (P-15).
     Admin.CoverUpload:
       type: object
       required:
@@ -2235,6 +2699,121 @@ components:
       type: string
       minLength: 1
       maxLength: 5000
+    Admin.LearnerAttempt:
+      type: object
+      required:
+        - attemptId
+        - quizId
+        - quizTitle
+        - score
+        - passed
+        - startedAt
+        - submittedAt
+        - questions
+      properties:
+        attemptId:
+          $ref: '#/components/schemas/Uuid'
+        quizId:
+          $ref: '#/components/schemas/Uuid'
+        quizTitle:
+          type: string
+        score:
+          $ref: '#/components/schemas/Percent'
+        passed:
+          type: boolean
+        startedAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.AnsweredQuestion'
+          maxItems: 50
+    Admin.LearnerDetail:
+      type: object
+      required:
+        - userId
+        - name
+        - email
+        - enrolledAt
+        - progressPercent
+        - lastActivityAt
+        - completed
+        - certificateCode
+        - videos
+        - attempts
+      properties:
+        userId:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+        email:
+          type: string
+        enrolledAt:
+          type: string
+          format: date-time
+        progressPercent:
+          $ref: '#/components/schemas/Percent'
+        lastActivityAt:
+          type: string
+          format: date-time
+        completed:
+          type: boolean
+        certificateCode:
+          type: string
+          nullable: true
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.LearnerVideo'
+          maxItems: 2500
+        attempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.LearnerAttempt'
+          maxItems: 100
+          description: Most recent first.
+    Admin.LearnerVideo:
+      type: object
+      required:
+        - videoId
+        - chapterId
+        - title
+        - durationSeconds
+        - creditedSeconds
+        - creditedPercent
+        - completed
+      properties:
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        durationSeconds:
+          $ref: '#/components/schemas/Seconds'
+        creditedSeconds:
+          $ref: '#/components/schemas/Seconds'
+        creditedPercent:
+          $ref: '#/components/schemas/Percent'
+        completed:
+          type: boolean
+    Admin.MostMissedQuestion:
+      type: object
+      required:
+        - questionId
+        - prompt
+        - correctRate
+      properties:
+        questionId:
+          $ref: '#/components/schemas/Uuid'
+        prompt:
+          type: string
+        correctRate:
+          $ref: '#/components/schemas/Percent'
     Admin.Option:
       type: object
       required:
@@ -2350,6 +2929,54 @@ components:
           items:
             $ref: '#/components/schemas/Admin.Question'
           maxItems: 50
+    Admin.QuizBestScore:
+      type: object
+      required:
+        - quizId
+        - bestScore
+        - passed
+      properties:
+        quizId:
+          $ref: '#/components/schemas/Uuid'
+        bestScore:
+          $ref: '#/components/schemas/Percent'
+        passed:
+          type: boolean
+    Admin.QuizStats:
+      type: object
+      required:
+        - quizId
+        - chapterId
+        - title
+        - attempted
+        - passed
+        - passRate
+        - mostMissed
+      properties:
+        quizId:
+          $ref: '#/components/schemas/Uuid'
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        attempted:
+          type: integer
+          format: int32
+        passed:
+          type: integer
+          format: int32
+        passRate:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+          description: Learners who passed at least once / learners who attempted (A-16).
+        mostMissed:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/Admin.MostMissedQuestion'
+          nullable: true
+          description: Lowest share of correct answers, from the snapshots (A-17).
     Admin.TitleRequest:
       type: object
       required:
@@ -2428,6 +3055,32 @@ components:
           minItems: 1
           maxItems: 50
           description: Ids from another chapter of the same course are moved here.
+    Admin.VideoStats:
+      type: object
+      required:
+        - videoId
+        - chapterId
+        - title
+        - started
+        - dropOff
+      properties:
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        started:
+          type: integer
+          format: int32
+        dropOff:
+          type: array
+          items:
+            type: integer
+            format: int32
+          minItems: 10
+          maxItems: 10
+          description: Learners per 10 % bucket of furthest credited position / duration (A-18).
     Auth.LoginRequest:
       type: object
       required:

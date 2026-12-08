@@ -4,6 +4,7 @@ import "./auth.tsp";
 import "./public.tsp";
 import "./learner.tsp";
 import "./admin-content.tsp";
+import "./admin-stats.tsp";
 
 using Http;
 
