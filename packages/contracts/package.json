@@ -3,12 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen": "tsp compile src/main.tsp"
+    "gen": "tsp compile src/main.tsp && openapi-ts",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
     "@typespec/compiler": "^1.18.1",
     "@typespec/http": "^1.18.0",
     "@typespec/openapi": "^1.18.0",
     "@typespec/openapi3": "^1.18.0"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "zod": "^4.6.7"
   }
 }
