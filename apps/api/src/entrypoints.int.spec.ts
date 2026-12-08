@@ -9,7 +9,13 @@ const apiDir = join(import.meta.dirname, '..');
 async function bootAndStop(entry: string, readyLog: string): Promise<number | null> {
   const child = spawn('node', [join('dist', entry)], {
     cwd: apiDir,
-    env: { ...process.env, PORT: '0', NO_COLOR: '1' },
+    // The pool connects on first query only, so boot needs the variable, not a database.
+    env: {
+      ...process.env,
+      PORT: '0',
+      NO_COLOR: '1',
+      DATABASE_URL: 'postgres://boot@127.0.0.1:1/boot',
+    },
   });
   let output = '';
   const exited = once(child, 'exit') as Promise<[number | null, NodeJS.Signals | null]>;
