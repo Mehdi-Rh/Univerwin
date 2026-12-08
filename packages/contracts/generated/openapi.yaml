@@ -3,9 +3,173 @@ info:
   title: Univerwin Academy API
   version: 0.0.0
 tags: []
-paths: {}
+paths:
+  /v1/auth/login:
+    post:
+      operationId: Auth_login
+      description: 'Opens a session: sets the httpOnly session cookie.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          headers:
+            Set-Cookie:
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth.Me'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Auth.LoginRequest'
+      x-problem-codes:
+        - validation_failed
+        - invalid_credentials
+        - too_many_login_attempts
+        - service_unavailable
+  /v1/auth/logout:
+    post:
+      operationId: Auth_logout
+      description: Deletes the session and clears the cookie.
+      parameters: []
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - service_unavailable
+  /v1/certificates/{code}:
+    get:
+      operationId: Public_getCertificate
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: 12 base32 characters, with or without the `XXXX-XXXX-XXXX` dashes.
+          schema:
+            type: string
+            pattern: ^[A-Za-z2-7]{4}-?[A-Za-z2-7]{4}-?[A-Za-z2-7]{4}$
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Public.CertificateCheck'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - validation_failed
+        - certificate_not_found
+  /v1/me:
+    get:
+      operationId: Auth_getMe
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth.Me'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - service_unavailable
 components:
   schemas:
+    Auth.LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          minLength: 3
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+    Auth.Me:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - role
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
     CourseStatus:
       type: string
       enum:
@@ -104,6 +268,21 @@ components:
             - $ref: '#/components/schemas/Seconds'
           description: '`quiz_not_answered`: credit saved up to the quiz second.'
       description: RFC 9457 problem details with a stable `code` and the extensions some codes carry.
+    Public.CertificateCheck:
+      type: object
+      required:
+        - holderName
+        - courseTitle
+        - issuedAt
+      properties:
+        holderName:
+          type: string
+        courseTitle:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+      description: 'Only what proves the certificate: never the email (EDU-3).'
     PublishBlocker:
       type: object
       required:
