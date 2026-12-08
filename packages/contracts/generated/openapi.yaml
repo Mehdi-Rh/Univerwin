@@ -112,6 +112,173 @@ paths:
       x-problem-codes:
         - validation_failed
         - certificate_not_found
+  /v1/courses:
+    get:
+      operationId: Learner_listCatalogue
+      description: Published courses, newest first.
+      parameters:
+        - $ref: '#/components/parameters/PageQuery.limit'
+        - $ref: '#/components/parameters/PageQuery.cursor'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Learner.CatalogueCourse'
+                    maxItems: 100
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - validation_failed
+        - service_unavailable
+  /v1/courses/{courseId}:
+    get:
+      operationId: Learner_getCourse
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.CourseOutline'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - service_unavailable
+  /v1/courses/{courseId}/enrollment:
+    post:
+      operationId: Learner_enroll
+      description: 'Idempotent: enrolling twice returns the same body.'
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.Enrollment'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - course_not_published
+        - service_unavailable
   /v1/me:
     get:
       operationId: Auth_getMe
@@ -138,7 +305,339 @@ paths:
       x-problem-codes:
         - unauthenticated
         - service_unavailable
+  /v1/me/courses:
+    get:
+      operationId: Learner_listMyCourses
+      description: My courses, most recent activity first.
+      parameters:
+        - $ref: '#/components/parameters/PageQuery.limit'
+        - $ref: '#/components/parameters/PageQuery.cursor'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Learner.MyCourse'
+                    maxItems: 100
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - validation_failed
+        - service_unavailable
+  /v1/quizzes/{quizId}:
+    get:
+      operationId: Learner_getQuiz
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.Quiz'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - not_enrolled
+        - validation_failed
+        - quiz_locked
+        - service_unavailable
+  /v1/quizzes/{quizId}/attempts:
+    post:
+      operationId: Learner_submitAttempt
+      description: Answers must cover exactly the quiz's live questions. A double click creates one attempt.
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Scoped to the user and the route.
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.AttemptResult'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Learner.AttemptRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - not_enrolled
+        - validation_failed
+        - answers_mismatch
+        - quiz_locked
+        - idempotency_key_reused
+        - request_in_progress
+        - service_unavailable
+  /v1/videos/{videoId}/playback:
+    get:
+      operationId: Learner_getPlayback
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.Playback'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - not_enrolled
+        - validation_failed
+        - service_unavailable
+  /v1/videos/{videoId}/progress:
+    post:
+      operationId: Learner_reportProgress
+      description: Past an unanswered quiz, credit up to its second is saved, then `quiz_not_answered`.
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner.ProgressState'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Learner.ProgressReport'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - not_enrolled
+        - validation_failed
+        - quiz_not_answered
+        - service_unavailable
 components:
+  parameters:
+    PageQuery.cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque keyset cursor from the previous page's `nextCursor`.
+      schema:
+        type: string
+        maxLength: 500
+      explode: false
+    PageQuery.limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      explode: false
   schemas:
     Auth.LoginRequest:
       type: object
@@ -208,19 +707,524 @@ components:
         - request_in_progress
         - service_unavailable
       description: Stable problem codes (06b). The web maps each one to a message.
-    PageQuery:
+    Learner.Answer:
       type: object
+      required:
+        - questionId
+        - optionIds
       properties:
-        limit:
+        questionId:
+          $ref: '#/components/schemas/Uuid'
+        optionIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+          minItems: 1
+          maxItems: 10
+    Learner.AttemptRequest:
+      type: object
+      required:
+        - startedAt
+        - answers
+      properties:
+        startedAt:
+          type: string
+          format: date-time
+          description: When the quiz was opened; clamped by the server, audit only (EDU-1).
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.Answer'
+          minItems: 1
+          maxItems: 50
+    Learner.AttemptResult:
+      type: object
+      required:
+        - attemptId
+        - score
+        - passed
+        - bestScore
+        - questions
+      properties:
+        attemptId:
+          $ref: '#/components/schemas/Uuid'
+        score:
+          $ref: '#/components/schemas/Percent'
+        passed:
+          type: boolean
+        bestScore:
+          $ref: '#/components/schemas/Percent'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.QuestionResult'
+          maxItems: 50
+      description: Score and right/wrong per question; never the correct options.
+    Learner.CatalogueCourse:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - coverUrl
+        - publishedAt
+        - chapterCount
+        - videoCount
+        - totalDurationSeconds
+        - enrolled
+        - progressPercent
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        chapterCount:
           type: integer
           format: int32
-          minimum: 1
-          maximum: 100
-          default: 20
-        cursor:
+        videoCount:
+          type: integer
+          format: int32
+        totalDurationSeconds:
+          $ref: '#/components/schemas/Seconds'
+        enrolled:
+          type: boolean
+        progressPercent:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+          description: Null when not enrolled.
+    Learner.ContinueVideo:
+      type: object
+      required:
+        - kind
+        - chapterId
+        - videoId
+        - title
+        - resumeAt
+      properties:
+        kind:
           type: string
-          maxLength: 500
-          description: Opaque keyset cursor from the previous page's `nextCursor`.
+          enum:
+            - video
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        resumeAt:
+          $ref: '#/components/schemas/Seconds'
+    Learner.CourseOutline:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - coverUrl
+        - status
+        - enrolled
+        - progressPercent
+        - nextAction
+        - remainingVideos
+        - remainingRequiredQuizzes
+        - completed
+        - certificateCode
+        - chapters
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          type: string
+          enum:
+            - published
+            - archived
+        enrolled:
+          type: boolean
+        progressPercent:
+          $ref: '#/components/schemas/Percent'
+        nextAction:
+          anyOf:
+            - type: object
+              allOf:
+                - $ref: '#/components/schemas/Learner.ContinueVideo'
+              nullable: true
+            - type: object
+              allOf:
+                - $ref: '#/components/schemas/Learner.TakeQuiz'
+              nullable: true
+        remainingVideos:
+          type: integer
+          format: int32
+        remainingRequiredQuizzes:
+          type: integer
+          format: int32
+        completed:
+          type: boolean
+        certificateCode:
+          type: string
+          nullable: true
+          description: Null while the certificate is not issued yet (or the course not completed).
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.OutlineChapter'
+          maxItems: 50
+      description: Progress fields are zeros and empty when the learner is not enrolled.
+    Learner.Enrollment:
+      type: object
+      required:
+        - courseId
+        - enrolledAt
+      properties:
+        courseId:
+          $ref: '#/components/schemas/Uuid'
+        enrolledAt:
+          type: string
+          format: date-time
+    Learner.MyCourse:
+      type: object
+      required:
+        - id
+        - title
+        - coverUrl
+        - status
+        - chapterCount
+        - totalDurationSeconds
+        - progressPercent
+        - nextAction
+        - remainingVideos
+        - remainingRequiredQuizzes
+        - lastActivityAt
+        - completed
+        - certificateCode
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          type: string
+          enum:
+            - published
+            - archived
+        chapterCount:
+          type: integer
+          format: int32
+        totalDurationSeconds:
+          $ref: '#/components/schemas/Seconds'
+        progressPercent:
+          $ref: '#/components/schemas/Percent'
+        nextAction:
+          anyOf:
+            - type: object
+              allOf:
+                - $ref: '#/components/schemas/Learner.ContinueVideo'
+              nullable: true
+            - type: object
+              allOf:
+                - $ref: '#/components/schemas/Learner.TakeQuiz'
+              nullable: true
+        remainingVideos:
+          type: integer
+          format: int32
+        remainingRequiredQuizzes:
+          type: integer
+          format: int32
+        lastActivityAt:
+          type: string
+          format: date-time
+        completed:
+          type: boolean
+        certificateCode:
+          type: string
+          nullable: true
+    Learner.Option:
+      type: object
+      required:
+        - id
+        - label
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        label:
+          type: string
+      description: 'No correctness here: learners never receive answers (R-AU-05).'
+    Learner.OutlineChapter:
+      type: object
+      required:
+        - id
+        - title
+        - videos
+        - quizzes
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.OutlineVideo'
+          maxItems: 50
+        quizzes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.OutlineQuiz'
+          maxItems: 20
+    Learner.OutlineQuiz:
+      type: object
+      required:
+        - id
+        - title
+        - placement
+        - videoId
+        - atSecond
+        - required
+        - passScore
+        - bestScore
+        - passed
+        - locked
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        placement:
+          $ref: '#/components/schemas/QuizPlacement'
+        videoId:
+          type: string
+          allOf:
+            - $ref: '#/components/schemas/Uuid'
+          nullable: true
+        atSecond:
+          type: integer
+          format: int32
+          nullable: true
+        required:
+          type: boolean
+        passScore:
+          $ref: '#/components/schemas/Percent'
+        bestScore:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+          description: Null until the first attempt.
+        passed:
+          type: boolean
+        locked:
+          type: boolean
+          description: End-of-chapter quiz whose chapter still has an unfinished video.
+    Learner.OutlineVideo:
+      type: object
+      required:
+        - id
+        - title
+        - durationSeconds
+        - lastPosition
+        - creditedSeconds
+        - completed
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        durationSeconds:
+          $ref: '#/components/schemas/Seconds'
+        lastPosition:
+          $ref: '#/components/schemas/Seconds'
+        creditedSeconds:
+          $ref: '#/components/schemas/Seconds'
+        completed:
+          type: boolean
+    Learner.Playback:
+      type: object
+      required:
+        - videoId
+        - url
+        - expiresAt
+        - durationSeconds
+        - resumeAt
+        - creditedSeconds
+        - completed
+        - quizMarkers
+      properties:
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+        url:
+          type: string
+          format: uri
+          description: Signed read URL, valid max(15 min, 2 × duration).
+        expiresAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          $ref: '#/components/schemas/Seconds'
+        resumeAt:
+          $ref: '#/components/schemas/Seconds'
+        creditedSeconds:
+          $ref: '#/components/schemas/Seconds'
+        completed:
+          type: boolean
+        quizMarkers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.QuizMarker'
+          maxItems: 20
+    Learner.ProgressReport:
+      type: object
+      required:
+        - position
+        - clientSeq
+      properties:
+        position:
+          allOf:
+            - $ref: '#/components/schemas/Seconds'
+          description: Between 0 and the video duration (checked by the server).
+        clientSeq:
+          type: integer
+          minimum: 0
+          description: "The client's millisecond clock: orders reports, never used for credit."
+    Learner.ProgressState:
+      type: object
+      required:
+        - lastPosition
+        - creditedSeconds
+        - completed
+      properties:
+        lastPosition:
+          $ref: '#/components/schemas/Seconds'
+        creditedSeconds:
+          $ref: '#/components/schemas/Seconds'
+        completed:
+          type: boolean
+    Learner.Question:
+      type: object
+      required:
+        - id
+        - prompt
+        - options
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.Option'
+          minItems: 2
+          maxItems: 10
+      description: 'No correctness here: learners never receive answers (R-AU-05).'
+    Learner.QuestionResult:
+      type: object
+      required:
+        - questionId
+        - correct
+      properties:
+        questionId:
+          $ref: '#/components/schemas/Uuid'
+        correct:
+          type: boolean
+    Learner.Quiz:
+      type: object
+      required:
+        - id
+        - title
+        - placement
+        - videoId
+        - atSecond
+        - required
+        - passScore
+        - bestScore
+        - passed
+        - questions
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        placement:
+          $ref: '#/components/schemas/QuizPlacement'
+        videoId:
+          type: string
+          allOf:
+            - $ref: '#/components/schemas/Uuid'
+          nullable: true
+        atSecond:
+          type: integer
+          format: int32
+          nullable: true
+        required:
+          type: boolean
+        passScore:
+          $ref: '#/components/schemas/Percent'
+        bestScore:
+          type: integer
+          allOf:
+            - $ref: '#/components/schemas/Percent'
+          nullable: true
+        passed:
+          type: boolean
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Learner.Question'
+          maxItems: 50
+    Learner.QuizMarker:
+      type: object
+      required:
+        - quizId
+        - atSecond
+        - submitted
+      properties:
+        quizId:
+          $ref: '#/components/schemas/Uuid'
+        atSecond:
+          type: integer
+          format: int32
+        submitted:
+          type: boolean
+    Learner.TakeQuiz:
+      type: object
+      required:
+        - kind
+        - chapterId
+        - quizId
+        - title
+      properties:
+        kind:
+          type: string
+          enum:
+            - quiz
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        quizId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
     Percent:
       type: integer
       format: int32
