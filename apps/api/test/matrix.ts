@@ -1,0 +1,38 @@
+import type { Test } from 'supertest';
+import type TestAgent from 'supertest/lib/agent.js';
+import type { Op } from './contract.js';
+import type { Factories, User } from './factories.js';
+
+// 06b access legend: 🌐 public · 👤 any logged-in user · 🎓 learner · 🛠 admin.
+export type Access = 'public' | 'user' | 'learner' | 'admin';
+export type Caller = 'anonymous' | 'learner' | 'admin';
+
+export interface RowContext {
+  agent: TestAgent;
+  f: Factories;
+  // null for the anonymous caller.
+  user: User | null;
+}
+
+export interface MatrixRow {
+  op: Op;
+  access: Access;
+  // Builds a valid request with its own fresh data, so the 2xx case also proves the happy path.
+  request: (ctx: RowContext) => Promise<Test> | Test;
+}
+
+export type Expected =
+  'ok' | { status: 401; code: 'unauthenticated' } | { status: 403; code: 'forbidden' };
+
+const unauthenticated = { status: 401, code: 'unauthenticated' } as const;
+const forbidden = { status: 403, code: 'forbidden' } as const;
+
+export function expectedFor(access: Access, caller: Caller): Expected {
+  if (access === 'public') return 'ok';
+  if (caller === 'anonymous') return unauthenticated;
+  if (access === 'user' || access === caller) return 'ok';
+  return forbidden;
+}
+
+// One row per OpenAPI operation (R-TS-01); each route task adds its rows.
+export const matrix: MatrixRow[] = [];
