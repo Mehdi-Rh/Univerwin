@@ -1,0 +1,33 @@
+// Mirrors the contract's ErrorCode enum (06b); error-codes.spec.ts keeps both lists equal.
+export const errorCodes = [
+  'unauthenticated',
+  'forbidden',
+  'validation_failed',
+  'invalid_credentials',
+  'too_many_login_attempts',
+  'course_not_found',
+  'chapter_not_found',
+  'video_not_found',
+  'quiz_not_found',
+  'question_not_found',
+  'learner_not_found',
+  'certificate_not_found',
+  'not_enrolled',
+  'course_not_published',
+  'course_not_publishable',
+  'quiz_not_answered',
+  'quiz_locked',
+  'video_not_ready',
+  'video_not_replaceable',
+  'chapter_end_quiz_exists',
+  'at_second_out_of_range',
+  'order_mismatch',
+  'answers_mismatch',
+  'upload_missing',
+  'limit_reached',
+  'idempotency_key_reused',
+  'request_in_progress',
+  'service_unavailable',
+] as const;
+
+export type ErrorCode = (typeof errorCodes)[number];
