@@ -112,6 +112,9 @@ importers:
       '@typespec/http':
         specifier: ^1.18.0
         version: 1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4))
+      '@typespec/openapi':
+        specifier: ^1.18.0
+        version: 1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4))(@typespec/http@1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4)))
       '@typespec/openapi3':
         specifier: ^1.18.0
         version: 1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4))(@typespec/http@1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4)))(@typespec/openapi@1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4))(@typespec/http@1.18.0(@typespec/compiler@1.18.1(@types/node@24.19.4))))

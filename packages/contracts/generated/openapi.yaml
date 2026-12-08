@@ -4,4 +4,184 @@ info:
   version: 0.0.0
 tags: []
 paths: {}
-components: {}
+components:
+  schemas:
+    CourseStatus:
+      type: string
+      enum:
+        - draft
+        - published
+        - archived
+    ErrorCode:
+      type: string
+      enum:
+        - unauthenticated
+        - forbidden
+        - validation_failed
+        - invalid_credentials
+        - too_many_login_attempts
+        - course_not_found
+        - chapter_not_found
+        - video_not_found
+        - quiz_not_found
+        - question_not_found
+        - learner_not_found
+        - certificate_not_found
+        - not_enrolled
+        - course_not_published
+        - course_not_publishable
+        - quiz_not_answered
+        - quiz_locked
+        - video_not_ready
+        - video_not_replaceable
+        - chapter_end_quiz_exists
+        - at_second_out_of_range
+        - order_mismatch
+        - answers_mismatch
+        - upload_missing
+        - limit_reached
+        - idempotency_key_reused
+        - request_in_progress
+        - service_unavailable
+      description: Stable problem codes (06b). The web maps each one to a message.
+    PageQuery:
+      type: object
+      properties:
+        limit:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          default: 20
+        cursor:
+          type: string
+          maxLength: 500
+          description: Opaque keyset cursor from the previous page's `nextCursor`.
+    Percent:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 100
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationIssue'
+          maxItems: 100
+          description: '`validation_failed`'
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublishBlocker'
+          maxItems: 2551
+          description: '`course_not_publishable`: every unready video (50 × 50), every empty chapter (50), empty course.'
+        quizId:
+          allOf:
+            - $ref: '#/components/schemas/Uuid'
+          description: '`quiz_not_answered`: the quiz to answer first.'
+        creditedSeconds:
+          allOf:
+            - $ref: '#/components/schemas/Seconds'
+          description: '`quiz_not_answered`: credit saved up to the quiz second.'
+      description: RFC 9457 problem details with a stable `code` and the extensions some codes carry.
+    PublishBlocker:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          enum:
+            - video_not_ready
+            - course_empty
+            - chapter_empty
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+    QuizPlacement:
+      type: string
+      enum:
+        - in_video
+        - chapter_end
+    Role:
+      type: string
+      enum:
+        - admin
+        - learner
+    Seconds:
+      type: number
+      format: double
+      minimum: 0
+      description: Seconds of video, with millisecond precision (numeric(10,3) in the database).
+    SignedMedia:
+      type: object
+      required:
+        - url
+        - expiresAt
+      properties:
+        url:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+      description: A short-lived signed read URL.
+    Title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    UploadTarget:
+      type: object
+      required:
+        - uploadUrl
+        - expiresAt
+      properties:
+        uploadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+      description: A presigned PUT straight to storage; the file never goes through the API.
+    Uuid:
+      type: string
+      format: uuid
+    ValidationIssue:
+      type: object
+      required:
+        - path
+        - message
+      properties:
+        path:
+          type: string
+          description: Dotted path of the invalid field, e.g. `body.answers.0.questionId`.
+        message:
+          type: string
+    VideoStatus:
+      type: string
+      enum:
+        - uploading
+        - processing
+        - ready
+        - failed
