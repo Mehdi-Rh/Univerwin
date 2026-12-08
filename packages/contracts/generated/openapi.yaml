@@ -4,6 +4,1444 @@ info:
   version: 0.0.0
 tags: []
 paths:
+  /admin/v1/chapters/{chapterId}:
+    patch:
+      operationId: Admin_updateChapter
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Chapter'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.TitleRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - chapter_not_found
+        - validation_failed
+        - service_unavailable
+    delete:
+      operationId: Admin_deleteChapter
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - chapter_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/chapters/{chapterId}/quizzes:
+    post:
+      operationId: Admin_createQuiz
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Quiz'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.CreateQuizRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - chapter_not_found
+        - video_not_found
+        - validation_failed
+        - at_second_out_of_range
+        - video_not_ready
+        - chapter_end_quiz_exists
+        - limit_reached
+        - service_unavailable
+  /admin/v1/chapters/{chapterId}/video-order:
+    put:
+      operationId: Admin_reorderVideos
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.VideoOrder'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - chapter_not_found
+        - validation_failed
+        - order_mismatch
+        - limit_reached
+        - service_unavailable
+  /admin/v1/chapters/{chapterId}/videos:
+    post:
+      operationId: Admin_createVideo
+      description: Creates the video as `uploading` and returns where to PUT the MP4.
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.CreatedVideo'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.TitleRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - chapter_not_found
+        - validation_failed
+        - limit_reached
+        - service_unavailable
+  /admin/v1/courses:
+    post:
+      operationId: Admin_createCourse
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Course'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.CreateCourseRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - validation_failed
+        - service_unavailable
+  /admin/v1/courses/{courseId}:
+    get:
+      operationId: Admin_getCourse
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Course'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - service_unavailable
+    patch:
+      operationId: Admin_updateCourse
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Course'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.UpdateCourseRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - upload_missing
+        - service_unavailable
+    delete:
+      operationId: Admin_deleteCourse
+      description: "Soft delete: learners' progress and attempts are kept."
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/courses/{courseId}/archive:
+    post:
+      operationId: Admin_archiveCourse
+      description: Published → archived.
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Course'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - course_not_published
+        - service_unavailable
+  /admin/v1/courses/{courseId}/chapter-order:
+    put:
+      operationId: Admin_reorderChapters
+      description: The full list of the course's chapter ids, in the new order.
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.ChapterOrder'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - order_mismatch
+        - service_unavailable
+  /admin/v1/courses/{courseId}/chapters:
+    post:
+      operationId: Admin_createChapter
+      description: Appended after the last chapter.
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Chapter'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.TitleRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - limit_reached
+        - service_unavailable
+  /admin/v1/courses/{courseId}/cover-upload:
+    post:
+      operationId: Admin_createCoverUpload
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.CoverUpload'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.CoverUploadRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/courses/{courseId}/publish:
+    post:
+      operationId: Admin_publishCourse
+      description: From draft or archived; refused with `blockers` while something is not ready.
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Course'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - course_not_found
+        - validation_failed
+        - course_not_publishable
+        - service_unavailable
+  /admin/v1/questions/{questionId}:
+    patch:
+      operationId: Admin_updateQuestion
+      description: Replaces the prompt and all options; past attempts keep their snapshot.
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Question'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.QuestionInput'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - question_not_found
+        - validation_failed
+        - service_unavailable
+    delete:
+      operationId: Admin_deleteQuestion
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - question_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/quizzes/{quizId}:
+    patch:
+      operationId: Admin_updateQuiz
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Quiz'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.UpdateQuizRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - video_not_found
+        - validation_failed
+        - at_second_out_of_range
+        - video_not_ready
+        - chapter_end_quiz_exists
+        - service_unavailable
+    delete:
+      operationId: Admin_deleteQuiz
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/quizzes/{quizId}/question-order:
+    put:
+      operationId: Admin_reorderQuestions
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.QuestionOrder'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - validation_failed
+        - order_mismatch
+        - service_unavailable
+  /admin/v1/quizzes/{quizId}/questions:
+    post:
+      operationId: Admin_createQuestion
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Question'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.QuestionInput'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - quiz_not_found
+        - validation_failed
+        - limit_reached
+        - service_unavailable
+  /admin/v1/videos/{videoId}:
+    patch:
+      operationId: Admin_updateVideo
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Video'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Admin.TitleRequest'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - validation_failed
+        - service_unavailable
+    delete:
+      operationId: Admin_deleteVideo
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - validation_failed
+        - service_unavailable
+  /admin/v1/videos/{videoId}/preview:
+    get:
+      operationId: Admin_getVideoPreview
+      description: Signed read URL to place quizzes on the video.
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedMedia'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - validation_failed
+        - video_not_ready
+        - service_unavailable
+  /admin/v1/videos/{videoId}/upload-complete:
+    post:
+      operationId: Admin_completeVideoUpload
+      description: Moves the video to `processing` and enqueues the probe; calling twice is harmless.
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admin.Video'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - validation_failed
+        - upload_missing
+        - service_unavailable
+  /admin/v1/videos/{videoId}/upload-url:
+    post:
+      operationId: Admin_createVideoUpload
+      description: Re-upload, only after `failed`.
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTarget'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Client error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-problem-codes:
+        - unauthenticated
+        - forbidden
+        - video_not_found
+        - validation_failed
+        - video_not_replaceable
+        - service_unavailable
   /v1/auth/login:
     post:
       operationId: Auth_login
@@ -639,6 +2077,357 @@ components:
         default: 20
       explode: false
   schemas:
+    Admin.Chapter:
+      type: object
+      required:
+        - id
+        - title
+        - videos
+        - quizzes
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.Video'
+          maxItems: 50
+        quizzes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.Quiz'
+          maxItems: 20
+    Admin.ChapterOrder:
+      type: object
+      required:
+        - chapterIds
+      properties:
+        chapterIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+          minItems: 1
+          maxItems: 50
+    Admin.Course:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - status
+        - coverKey
+        - coverUrl
+        - publishedAt
+        - createdAt
+        - updatedAt
+        - chapters
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/CourseStatus'
+        coverKey:
+          type: string
+          nullable: true
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.Chapter'
+          maxItems: 50
+      description: The full builder tree, in display order.
+    Admin.CoverUpload:
+      type: object
+      required:
+        - uploadUrl
+        - expiresAt
+        - key
+      properties:
+        uploadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+        key:
+          type: string
+    Admin.CoverUploadRequest:
+      type: object
+      required:
+        - contentType
+      properties:
+        contentType:
+          type: string
+          enum:
+            - image/jpeg
+            - image/png
+            - image/webp
+    Admin.CreateCourseRequest:
+      type: object
+      required:
+        - title
+        - description
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+        description:
+          $ref: '#/components/schemas/Admin.Description'
+    Admin.CreateQuizRequest:
+      type: object
+      required:
+        - title
+        - placement
+        - passScore
+        - required
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+        placement:
+          $ref: '#/components/schemas/QuizPlacement'
+        videoId:
+          allOf:
+            - $ref: '#/components/schemas/Uuid'
+          description: Required for `in_video`, absent for `chapter_end`.
+        atSecond:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 'Required for `in_video`: below the video duration.'
+        passScore:
+          $ref: '#/components/schemas/Admin.PassScore'
+        required:
+          type: boolean
+    Admin.CreatedVideo:
+      type: object
+      required:
+        - video
+        - uploadUrl
+        - expiresAt
+      properties:
+        video:
+          $ref: '#/components/schemas/Admin.Video'
+        uploadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+    Admin.Description:
+      type: string
+      minLength: 1
+      maxLength: 5000
+    Admin.Option:
+      type: object
+      required:
+        - id
+        - label
+        - isCorrect
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        label:
+          type: string
+        isCorrect:
+          type: boolean
+      description: 'Admin model: carries the correct answer. Never used by a learner route.'
+    Admin.OptionInput:
+      type: object
+      required:
+        - label
+        - isCorrect
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 500
+        isCorrect:
+          type: boolean
+    Admin.PassScore:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 100
+    Admin.Question:
+      type: object
+      required:
+        - id
+        - prompt
+        - options
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.Option'
+          maxItems: 10
+      description: 'Admin model: carries the correct answers. Never used by a learner route.'
+    Admin.QuestionInput:
+      type: object
+      required:
+        - prompt
+        - options
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.OptionInput'
+          minItems: 2
+          maxItems: 10
+      description: At least one option must be correct (checked by the server).
+    Admin.QuestionOrder:
+      type: object
+      required:
+        - questionIds
+      properties:
+        questionIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+          minItems: 1
+          maxItems: 50
+    Admin.Quiz:
+      type: object
+      required:
+        - id
+        - chapterId
+        - title
+        - placement
+        - videoId
+        - atSecond
+        - passScore
+        - required
+        - questions
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        placement:
+          $ref: '#/components/schemas/QuizPlacement'
+        videoId:
+          type: string
+          allOf:
+            - $ref: '#/components/schemas/Uuid'
+          nullable: true
+        atSecond:
+          type: integer
+          format: int32
+          nullable: true
+        passScore:
+          $ref: '#/components/schemas/Admin.PassScore'
+        required:
+          type: boolean
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Admin.Question'
+          maxItems: 50
+    Admin.TitleRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+    Admin.UpdateCourseRequest:
+      type: object
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+        description:
+          $ref: '#/components/schemas/Admin.Description'
+        coverKey:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: A key from this course's cover upload; the object must exist.
+    Admin.UpdateQuizRequest:
+      type: object
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+        placement:
+          $ref: '#/components/schemas/QuizPlacement'
+        videoId:
+          $ref: '#/components/schemas/Uuid'
+        atSecond:
+          type: integer
+          format: int32
+          minimum: 0
+        passScore:
+          $ref: '#/components/schemas/Admin.PassScore'
+        required:
+          type: boolean
+    Admin.Video:
+      type: object
+      required:
+        - id
+        - chapterId
+        - title
+        - status
+        - durationSeconds
+        - sizeBytes
+        - failureReason
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        chapterId:
+          $ref: '#/components/schemas/Uuid'
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/VideoStatus'
+        durationSeconds:
+          type: number
+          allOf:
+            - $ref: '#/components/schemas/Seconds'
+          nullable: true
+        sizeBytes:
+          type: integer
+          nullable: true
+        failureReason:
+          type: string
+          nullable: true
+    Admin.VideoOrder:
+      type: object
+      required:
+        - videoIds
+      properties:
+        videoIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Uuid'
+          minItems: 1
+          maxItems: 50
+          description: Ids from another chapter of the same course are moved here.
     Auth.LoginRequest:
       type: object
       required:
