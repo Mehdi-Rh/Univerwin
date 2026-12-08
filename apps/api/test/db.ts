@@ -8,6 +8,7 @@ import { createDb, type Database } from '../src/shared/db/db.js';
 const migrationsDir = fileURLToPath(new URL('../../../db/migrations', import.meta.url));
 
 export interface TestDb {
+  url: string;
   db: Database;
   stop: () => Promise<void>;
 }
@@ -26,6 +27,7 @@ export async function startTestDb(): Promise<TestDb> {
   ]);
   const db = createDb(url);
   return {
+    url,
     db,
     stop: async () => {
       await db.destroy();

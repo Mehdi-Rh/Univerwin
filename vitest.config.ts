@@ -12,7 +12,16 @@ export default defineConfig({
           exclude: [...exclude, '**/*.int.spec.ts'],
         },
       },
-      { test: { name: 'int', include: ['**/*.int.spec.ts'], exclude, testTimeout: 60_000 } },
+      {
+        test: {
+          name: 'int',
+          include: ['**/*.int.spec.ts'],
+          exclude,
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
+          globalSetup: ['apps/api/test/global-setup.ts'],
+        },
+      },
     ],
   },
 });

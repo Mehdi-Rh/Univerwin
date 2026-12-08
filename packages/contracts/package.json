@@ -2,6 +2,9 @@
   "name": "@univerwin/contracts",
   "private": true,
   "type": "module",
+  "exports": {
+    "./zod": "./generated/ts/zod.gen.ts"
+  },
   "scripts": {
     "gen": "tsp compile src/main.tsp && openapi-ts",
     "typecheck": "tsc -p tsconfig.json"
