@@ -1,0 +1,24 @@
+import type { RouteObject } from 'react-router';
+import { LearnerLayout } from '../layouts/LearnerLayout';
+import { RequireSession } from './RequireSession';
+import { NotFound, RouteError } from './RouteError';
+
+/** Screens add their routes as children of the learner (`/`) or admin (`/admin`) area. */
+export const routes: RouteObject[] = [
+  {
+    errorElement: <RouteError />,
+    children: [
+      {
+        path: '/',
+        element: <RequireSession>{(me) => <LearnerLayout me={me} />}</RequireSession>,
+        children: [],
+      },
+      {
+        path: '/admin',
+        lazy: async () => ({ Component: (await import('./admin-area')).AdminArea }),
+        children: [],
+      },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+];
