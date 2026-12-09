@@ -3,17 +3,20 @@ import { zAdminCreateCourseBody } from '@univerwin/contracts/zod';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, type TestApp } from '../../../test/app.js';
+import { Public } from '../../modules/auth/access.decorators.js';
 import { expectProblem } from '../../../test/problem.js';
 import { ZodPipe } from '../validation/zod.pipe.js';
 import { AppError } from './app-error.js';
 
 @Controller('test/errors')
 class ThrowingController {
+  @Public()
   @Get('business')
   business(): never {
     throw new AppError('course_not_found', 404);
   }
 
+  @Public()
   @Get('with-extensions')
   withExtensions(): never {
     throw new AppError('quiz_not_answered', 409, {
@@ -22,11 +25,13 @@ class ThrowingController {
     });
   }
 
+  @Public()
   @Get('crash')
   crash(): never {
     throw new Error('db password is hunter2');
   }
 
+  @Public()
   @Post('validate')
   validate(@Body(new ZodPipe(zAdminCreateCourseBody)) body: unknown): unknown {
     return body;

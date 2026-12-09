@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { createTestApp, type TestApp } from '../../../test/app.js';
+import { Public } from '../../modules/auth/access.decorators.js';
 import { factories } from '../../../test/factories.js';
 import { expectProblem } from '../../../test/problem.js';
 import type { Database } from '../db/db.js';
@@ -19,6 +20,7 @@ const title = `paging-${newId()}`;
 class PagedController {
   constructor(@Inject(DB) private readonly db: Database) {}
 
+  @Public()
   @Get()
   async list(
     @Query(new ZodPipe(zLearnerListCatalogueQuery))

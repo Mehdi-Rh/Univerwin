@@ -1,7 +1,7 @@
 import type { Test } from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
 import type { Op } from './contract.js';
-import type { Factories, User } from './factories.js';
+import { TEST_PASSWORD, type Factories, type User } from './factories.js';
 
 // 06b access legend: 🌐 public · 👤 any logged-in user · 🎓 learner · 🛠 admin.
 export type Access = 'public' | 'user' | 'learner' | 'admin';
@@ -35,4 +35,15 @@ export function expectedFor(access: Access, caller: Caller): Expected {
 }
 
 // One row per OpenAPI operation (R-TS-01); each route task adds its rows.
-export const matrix: MatrixRow[] = [];
+export const matrix: MatrixRow[] = [
+  {
+    op: 'authLogin',
+    access: 'public',
+    request: async ({ agent, f }) => {
+      const user = await f.user();
+      return agent.post('/v1/auth/login').send({ email: user.email, password: TEST_PASSWORD });
+    },
+  },
+  { op: 'authLogout', access: 'user', request: ({ agent }) => agent.post('/v1/auth/logout') },
+  { op: 'authGetMe', access: 'user', request: ({ agent }) => agent.get('/v1/me') },
+];

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { SharedModule } from './shared/shared.module.js';
 
-@Module({ imports: [SharedModule] })
+@Module({ imports: [SharedModule, AuthModule] })
 export class AppModule {}
