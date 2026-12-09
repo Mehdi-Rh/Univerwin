@@ -5,6 +5,7 @@ import { CertificatesModule } from './modules/certificates/certificates.module.j
 import { ContentModule } from './modules/content/content.module.js';
 import { LearningModule } from './modules/learning/learning.module.js';
 import { MediaModule } from './modules/media/media.module.js';
+import { StatsModule } from './modules/stats/stats.module.js';
 import { SharedModule } from './shared/shared.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { SharedModule } from './shared/shared.module.js';
     CertificatesModule,
     LearningModule,
     AssessmentModule,
+    StatsModule,
   ],
 })
 export class AppModule {}

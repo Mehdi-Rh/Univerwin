@@ -48,6 +48,15 @@ export const matrix: MatrixRow[] = [
   { op: 'authLogout', access: 'user', request: ({ agent }) => agent.post('/v1/auth/logout') },
   { op: 'authGetMe', access: 'user', request: ({ agent }) => agent.get('/v1/me') },
   {
+    op: 'adminListCourses',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course } = await f.courseTree();
+      await f.enrollment((await f.user()).id, course.id);
+      return agent.get('/admin/v1/courses').query({ limit: 5 });
+    },
+  },
+  {
     op: 'adminCreateCourse',
     access: 'admin',
     request: ({ agent }) =>
