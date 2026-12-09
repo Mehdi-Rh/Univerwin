@@ -18,13 +18,20 @@ export function CardCover({
   src,
   title,
   className,
+  gradient,
 }: {
   src?: string | null;
   title: string;
+  /** Height class; 140 px by default. */
   className?: string;
+  /** CSS `background-image` for the initials fallback (L1); flat accent when absent. */
+  gradient?: string;
 }) {
   return (
-    <div className={cx('h-35 overflow-hidden bg-indigo-600', className)}>
+    <div
+      className={cx('overflow-hidden bg-indigo-600', className ?? 'h-35')}
+      style={gradient && !src ? { backgroundImage: gradient } : undefined}
+    >
       {src ? (
         <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
       ) : (
