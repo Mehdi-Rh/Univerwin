@@ -113,4 +113,31 @@ export const matrix: MatrixRow[] = [
     request: async ({ agent, f }) =>
       agent.delete(`/admin/v1/chapters/${(await f.chapter((await f.course()).id)).id}`),
   },
+  {
+    op: 'adminReorderVideos',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { chapters } = await f.courseTree({ chapters: [{ videos: [{}, {}] }] });
+      const chapter = chapters[0];
+      return agent
+        .put(`/admin/v1/chapters/${chapter?.id}/video-order`)
+        .send({ videoIds: chapter?.videos.map(({ id }) => id).reverse() });
+    },
+  },
+  {
+    op: 'adminUpdateVideo',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const video = (await f.courseTree()).chapters[0]?.videos[0];
+      return agent.patch(`/admin/v1/videos/${video?.id}`).send({ title: 'Renamed' });
+    },
+  },
+  {
+    op: 'adminDeleteVideo',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const video = (await f.courseTree()).chapters[0]?.videos[0];
+      return agent.delete(`/admin/v1/videos/${video?.id}`);
+    },
+  },
 ];
