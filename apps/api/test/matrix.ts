@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Response } from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
 import type { Op } from './contract.js';
@@ -317,6 +318,23 @@ export const matrix: MatrixRow[] = [
       const tree = await f.courseTree();
       if (user) await f.enrollment(user.id, tree.course.id);
       return agent.get(`/v1/quizzes/${tree.chapters[0]?.videos[0]?.quizzes[0]?.id}`);
+    },
+  },
+  {
+    op: 'learnerSubmitAttempt',
+    access: 'learner',
+    request: async ({ agent, f, user }) => {
+      const tree = await f.courseTree();
+      if (user) await f.enrollment(user.id, tree.course.id);
+      const quiz = tree.chapters[0]?.videos[0]?.quizzes[0];
+      const question = quiz?.questions[0];
+      return agent
+        .post(`/v1/quizzes/${quiz?.id}/attempts`)
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          startedAt: new Date().toISOString(),
+          answers: [{ questionId: question?.id, optionIds: [question?.options[0]?.id] }],
+        });
     },
   },
   {
