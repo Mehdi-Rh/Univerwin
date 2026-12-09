@@ -11,7 +11,7 @@ export const routes: RouteObject[] = [
       {
         path: '/',
         element: <RequireSession>{(me) => <LearnerLayout me={me} />}</RequireSession>,
-        children: [],
+        children: [{ path: 'catalogue', lazy: () => import('../routes/catalogue') }],
       },
       {
         path: '/admin',
