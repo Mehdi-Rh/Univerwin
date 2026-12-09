@@ -22,7 +22,10 @@ export const routes: RouteObject[] = [
       {
         path: '/admin',
         lazy: async () => ({ Component: (await import('./admin-area')).AdminArea }),
-        children: [{ index: true, lazy: () => import('../routes/admin/home') }],
+        children: [
+          { index: true, lazy: () => import('../routes/admin/home') },
+          { path: 'courses/:id', lazy: () => import('../routes/admin/builder') },
+        ],
       },
       { path: '/login', lazy: () => import('../routes/login') },
       { path: '/certificates/:code?', lazy: () => import('../routes/certificate') },
