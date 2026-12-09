@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { enrollmentRefusal, isEnrolled, isVisible } from './policies.js';
+import {
+  enrollmentRefusal,
+  isEnrolled,
+  isVisible,
+  playbackUrlSeconds,
+  videoRefusal,
+} from './policies.js';
 
 const enrollment = { id: '0193f000-0000-7000-8000-000000000001' };
 const course = (status: string, deletedAt: Date | null = null) => ({ status, deletedAt });
@@ -32,5 +38,26 @@ describe('learning policies', () => {
     [course('published'), null],
   ])('enrollmentRefusal(%o) → %s', (c, refusal) => {
     expect(enrollmentRefusal(c)).toBe(refusal);
+  });
+
+  it.each([
+    [undefined, enrollment, 'video_not_found'],
+    [course('draft'), enrollment, 'video_not_found'],
+    [course('published', new Date()), enrollment, 'video_not_found'],
+    [course('archived'), undefined, 'video_not_found'],
+    [course('published'), undefined, 'not_enrolled'],
+    [course('published'), enrollment, null],
+    [course('archived'), enrollment, null],
+  ])('videoRefusal(%o, enrolment %o) → %s', (c, e, refusal) => {
+    expect(videoRefusal(c, e)).toBe(refusal);
+  });
+
+  it.each([
+    [60, 900],
+    [450, 900],
+    [451, 902],
+    [1200.5, 2401],
+  ])('playbackUrlSeconds(%s) → %s (max of 15 min and 2 × duration)', (duration, seconds) => {
+    expect(playbackUrlSeconds(duration)).toBe(seconds);
   });
 });

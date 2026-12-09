@@ -1,4 +1,5 @@
 import type { ErrorCode } from '../../shared/errors/app-error.js';
+import { READ_URL_SECONDS } from '../../shared/storage/storage.js';
 
 // R-AU-04: the learner data rules (published, enrolled, D-04), pure so they are tested alone.
 
@@ -33,4 +34,18 @@ export function enrollmentRefusal(
 ): Extract<ErrorCode, 'course_not_found' | 'course_not_published'> | null {
   if (!course || course.deletedAt !== null || course.status === 'draft') return 'course_not_found';
   return course.status === CATALOGUE_STATUS ? null : 'course_not_published';
+}
+
+// 06b: a video whose course the learner can't see answers 404 (never reveal a draft); visible but not enrolled → 403.
+export function videoRefusal(
+  course: CourseState | undefined,
+  enrollment: { id: string } | null | undefined,
+): Extract<ErrorCode, 'video_not_found' | 'not_enrolled'> | null {
+  if (!course || !isVisible(course, enrollment)) return 'video_not_found';
+  return isEnrolled(enrollment) ? null : 'not_enrolled';
+}
+
+// R-ED-05: short-lived, but long enough to watch the whole video at normal speed with pauses.
+export function playbackUrlSeconds(durationSeconds: number): number {
+  return Math.max(READ_URL_SECONDS, Math.ceil(2 * durationSeconds));
 }

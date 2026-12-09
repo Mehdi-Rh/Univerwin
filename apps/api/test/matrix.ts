@@ -291,6 +291,15 @@ export const matrix: MatrixRow[] = [
     },
   },
   {
+    op: 'learnerGetPlayback',
+    access: 'learner',
+    request: async ({ agent, f, user }) => {
+      const tree = await f.courseTree();
+      if (user) await f.enrollment(user.id, tree.course.id);
+      return agent.get(`/v1/videos/${tree.chapters[0]?.videos[0]?.id}/playback`);
+    },
+  },
+  {
     op: 'publicGetCertificate',
     access: 'public',
     request: async ({ agent, f }) => {

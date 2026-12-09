@@ -79,9 +79,9 @@ export class Storage implements OnApplicationShutdown {
     return (await this.size(key)) !== null;
   }
 
-  readUrl(key: string): Promise<string> {
+  readUrl(key: string, seconds = READ_URL_SECONDS): Promise<string> {
     const command = new GetObjectCommand({ Bucket: this.config.bucket, Key: key });
-    return getSignedUrl(this.public, command, { expiresIn: READ_URL_SECONDS });
+    return getSignedUrl(this.public, command, { expiresIn: seconds });
   }
 
   // For the worker's ffprobe, which reaches MinIO through the internal host (05 deep review #5).
