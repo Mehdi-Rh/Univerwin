@@ -1,6 +1,7 @@
 import { CircleX } from 'lucide-react';
 import {
   useId,
+  type ComponentPropsWithRef,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -15,6 +16,11 @@ const control = (invalid: boolean) =>
   );
 
 type FieldProps = { label: ReactNode; error?: string; hint?: string };
+type InputProps = FieldProps &
+  ComponentPropsWithRef<'input'> & {
+    /** A control inside the field's inline end, e.g. the show-password button. */
+    adornment?: ReactNode;
+  };
 
 /** Label, control and the error line (icon + words, never colour alone). */
 function FieldFrame({
@@ -48,24 +54,27 @@ function FieldFrame({
   );
 }
 
-export function Input({
-  label,
-  error,
-  hint,
-  className,
-  ...rest
-}: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ label, error, hint, adornment, className, ...rest }: InputProps) {
   return (
     <FieldFrame label={label} error={error} hint={hint}>
-      {({ id, describedBy }) => (
-        <input
-          id={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={cx(control(!!error), 'min-h-11', className)}
-          {...rest}
-        />
-      )}
+      {({ id, describedBy }) => {
+        const input = (
+          <input
+            id={id}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={cx(control(!!error), 'min-h-11', adornment ? 'pe-12' : undefined, className)}
+            {...rest}
+          />
+        );
+        if (!adornment) return input;
+        return (
+          <span className="relative block">
+            {input}
+            <span className="absolute inset-y-0 end-0 flex">{adornment}</span>
+          </span>
+        );
+      }}
     </FieldFrame>
   );
 }
