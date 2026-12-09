@@ -1,5 +1,5 @@
 import {
-  closestCenter,
+  closestCorners,
   DndContext,
   KeyboardSensor,
   PointerSensor,
@@ -65,7 +65,7 @@ export function QuestionEditor({ draft, onChange, issues, history }: Props) {
       </div>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={closestCorners}
         accessibility={{
           announcements: announcements(name),
           screenReaderInstructions: instructions,
