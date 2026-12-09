@@ -16,3 +16,33 @@ export function rate(part: number, whole: number): number | null {
 export function roundedMean(value: number | null | undefined): number | null {
   return value == null ? null : Math.round(value);
 }
+
+const BUCKETS = 10;
+
+export type DropOff = [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+
+/** A-18: the 10 % bucket of a learner's furthest credited point; 100 % falls in the last one. */
+export function dropOffBucket(creditedSeconds: number, durationSeconds: number): number {
+  return Math.min(BUCKETS - 1, Math.floor((creditedSeconds * BUCKETS) / durationSeconds));
+}
+
+/** A-18: learners per bucket, so the buckets add up to the learners who started the video. */
+export function dropOff(creditedSeconds: readonly number[], durationSeconds: number): DropOff {
+  const buckets: DropOff = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (const credited of creditedSeconds) {
+    const bucket = dropOffBucket(credited, durationSeconds);
+    buckets[bucket] = (buckets[bucket] ?? 0) + 1;
+  }
+  return buckets;
+}

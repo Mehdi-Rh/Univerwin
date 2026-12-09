@@ -57,6 +57,18 @@ export const matrix: MatrixRow[] = [
     },
   },
   {
+    op: 'adminGetCourseStats',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course, chapters } = await f.courseTree();
+      const enrollment = await f.enrollment((await f.user()).id, course.id);
+      const video = chapters[0]?.videos[0];
+      if (video) await f.progress(enrollment.id, video.id, { creditedSeconds: 30 });
+      if (chapters[0]?.endQuiz) await f.attempt(enrollment.id, chapters[0].endQuiz);
+      return agent.get(`/admin/v1/courses/${course.id}/stats`);
+    },
+  },
+  {
     op: 'adminCreateCourse',
     access: 'admin',
     request: ({ agent }) =>
