@@ -220,4 +220,50 @@ export const matrix: MatrixRow[] = [
       return agent.delete(`/admin/v1/quizzes/${quiz?.id}`);
     },
   },
+  {
+    op: 'adminCreateQuestion',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const quiz = (await f.courseTree()).chapters[0]?.endQuiz;
+      return agent.post(`/admin/v1/quizzes/${quiz?.id}/questions`).send({
+        prompt: 'Which one?',
+        options: [
+          { label: 'This one', isCorrect: true },
+          { label: 'That one', isCorrect: false },
+        ],
+      });
+    },
+  },
+  {
+    op: 'adminReorderQuestions',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const quiz = await f.quiz((await f.chapter((await f.course()).id)).id, {}, [{}, {}]);
+      return agent
+        .put(`/admin/v1/quizzes/${quiz.id}/question-order`)
+        .send({ questionIds: quiz.questions.map(({ id }) => id).reverse() });
+    },
+  },
+  {
+    op: 'adminUpdateQuestion',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const question = (await f.courseTree()).chapters[0]?.endQuiz?.questions[0];
+      return agent.patch(`/admin/v1/questions/${question?.id}`).send({
+        prompt: 'Reworded?',
+        options: [
+          { label: 'Yes', isCorrect: true },
+          { label: 'No', isCorrect: false },
+        ],
+      });
+    },
+  },
+  {
+    op: 'adminDeleteQuestion',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const question = (await f.courseTree()).chapters[0]?.endQuiz?.questions[0];
+      return agent.delete(`/admin/v1/questions/${question?.id}`);
+    },
+  },
 ];
