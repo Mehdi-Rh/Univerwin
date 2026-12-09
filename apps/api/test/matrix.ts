@@ -46,4 +46,41 @@ export const matrix: MatrixRow[] = [
   },
   { op: 'authLogout', access: 'user', request: ({ agent }) => agent.post('/v1/auth/logout') },
   { op: 'authGetMe', access: 'user', request: ({ agent }) => agent.get('/v1/me') },
+  {
+    op: 'adminCreateCourse',
+    access: 'admin',
+    request: ({ agent }) =>
+      agent.post('/admin/v1/courses').send({ title: 'New course', description: 'About it.' }),
+  },
+  {
+    op: 'adminGetCourse',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent.get(`/admin/v1/courses/${(await f.courseTree()).course.id}`),
+  },
+  {
+    op: 'adminUpdateCourse',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent.patch(`/admin/v1/courses/${(await f.course()).id}`).send({ title: 'Renamed' }),
+  },
+  {
+    op: 'adminDeleteCourse',
+    access: 'admin',
+    request: async ({ agent, f }) => agent.delete(`/admin/v1/courses/${(await f.course()).id}`),
+  },
+  {
+    op: 'adminPublishCourse',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course } = await f.courseTree({ status: 'draft' });
+      return agent.post(`/admin/v1/courses/${course.id}/publish`);
+    },
+  },
+  {
+    op: 'adminArchiveCourse',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent.post(`/admin/v1/courses/${(await f.course()).id}/archive`),
+  },
 ];
