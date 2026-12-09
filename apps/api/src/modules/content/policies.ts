@@ -41,6 +41,7 @@ export function isCoverKeyOf(courseId: string, key: string): boolean {
 
 // 06b caps on the course tree, checked on create (limit_reached 409).
 export const MAX_CHAPTERS_PER_COURSE = 50;
+export const MAX_VIDEOS_PER_CHAPTER = 50;
 export const MAX_QUIZZES_PER_CHAPTER = 20;
 
 // A reorder must list every current id exactly once and nothing else (order_mismatch otherwise).

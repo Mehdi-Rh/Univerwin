@@ -140,4 +140,53 @@ export const matrix: MatrixRow[] = [
       return agent.delete(`/admin/v1/videos/${video?.id}`);
     },
   },
+  {
+    op: 'adminCreateVideo',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { chapters } = await f.courseTree();
+      return agent
+        .post(`/admin/v1/chapters/${chapters[0]?.id}/videos`)
+        .send({ title: 'New video' });
+    },
+  },
+  {
+    op: 'adminCreateVideoUpload',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const chapter = await f.chapter((await f.course()).id);
+      const video = await f.video(chapter.id, {
+        status: 'failed',
+        durationSeconds: null,
+        sizeBytes: null,
+        failureReason: 'The file has no video stream.',
+      });
+      return agent.post(`/admin/v1/videos/${video.id}/upload-url`);
+    },
+  },
+  {
+    op: 'adminCompleteVideoUpload',
+    access: 'admin',
+    // A ready video answers as is: the full upload flow is in media.int.spec.ts.
+    request: async ({ agent, f }) => {
+      const video = (await f.courseTree()).chapters[0]?.videos[0];
+      return agent.post(`/admin/v1/videos/${video?.id}/upload-complete`);
+    },
+  },
+  {
+    op: 'adminGetVideoPreview',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const video = (await f.courseTree()).chapters[0]?.videos[0];
+      return agent.get(`/admin/v1/videos/${video?.id}/preview`);
+    },
+  },
+  {
+    op: 'adminCreateCoverUpload',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent
+        .post(`/admin/v1/courses/${(await f.course()).id}/cover-upload`)
+        .send({ contentType: 'image/png' }),
+  },
 ];
