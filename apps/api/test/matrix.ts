@@ -1,4 +1,4 @@
-import type { Test } from 'supertest';
+import type { Response } from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
 import type { Op } from './contract.js';
 import { TEST_PASSWORD, type Factories, type User } from './factories.js';
@@ -18,7 +18,7 @@ export interface MatrixRow {
   op: Op;
   access: Access;
   // Builds a valid request with its own fresh data, so the 2xx case also proves the happy path.
-  request: (ctx: RowContext) => Promise<Test> | Test;
+  request: (ctx: RowContext) => PromiseLike<Response>;
 }
 
 export type Expected =
