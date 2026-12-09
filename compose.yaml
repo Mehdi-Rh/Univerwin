@@ -95,14 +95,10 @@ services:
     # Same image as api (built there), different command.
     image: univerwin-api
     pull_policy: never
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      minio-init:
-        condition: service_completed_successfully
+    # The seed boots the shared module, which connects to Valkey too.
+    depends_on: *app-depends
     environment: *app-env
-    # Placeholder until the seed exists (task 33).
-    command: ['node', '-e', "console.log('seed: nothing to seed yet')"]
+    command: ['node', 'dist/seed/main.js', 'seed/media']
 
   api:
     image: univerwin-api

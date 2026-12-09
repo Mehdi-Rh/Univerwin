@@ -19,5 +19,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=build /repo/apps/api/dist ./dist
+# Demo videos the seed uploads to MinIO.
+COPY seed/media ./seed/media
 USER node
 CMD ["node", "dist/main.js"]

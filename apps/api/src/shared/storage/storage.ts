@@ -103,6 +103,18 @@ export class Storage implements OnApplicationShutdown {
     });
   }
 
+  // Server-side upload for the seed only; the browser always uses uploadUrl (R-MD-01).
+  async put(key: string, body: Uint8Array, contentType: string): Promise<void> {
+    await this.internal.send(
+      new PutObjectCommand({
+        Bucket: this.config.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+      }),
+    );
+  }
+
   async remove(key: string): Promise<void> {
     await this.internal.send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }));
   }
