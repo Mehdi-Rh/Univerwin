@@ -37,6 +37,7 @@ export default tseslint.config(
       'no-restricted-globals': [
         'error',
         { name: 'fetch', message: 'Use a generated TanStack Query hook (R-FE-01).' },
+        { name: 'XMLHttpRequest', message: 'Uploads go through api/useUpload.ts (P-02).' },
       ],
       'no-restricted-properties': [
         'error',
