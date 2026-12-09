@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { adminGetCourseOptions } from '@univerwin/contracts/query';
-import { SearchX } from 'lucide-react';
+import { SearchX, Settings } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { problemCode, problemMessage } from '../../api/problem-messages';
 import { BuilderTree } from '../../features/builder/BuilderTree';
 import { publishBlockers } from '../../features/builder/builder-logic';
+import { SettingsDrawer } from '../../features/builder/SettingsDrawer';
 import { PublishBanner } from '../../features/builder/PublishBanner';
 import { StatusMenu } from '../../features/builder/StatusMenu';
 import { AdminPage } from '../../layouts/AdminLayout';
@@ -26,6 +28,8 @@ export function Component() {
   const { id = '' } = useParams();
   const course = useQuery(adminGetCourseOptions({ path: { courseId: id } }));
   const crumbs = [{ label: 'Formations', to: '/admin' }];
+  // A new key per opening gives the drawer a fresh copy of the course.
+  const [settings, setSettings] = useState({ open: false, key: 0 });
 
   if (course.isPending) {
     return (
@@ -79,12 +83,28 @@ export function Component() {
       crumbs={[...crumbs, { label: data.title }]}
       actions={<StatusMenu course={data} blockers={blockers.length} />}
     >
-      <h1 className="text-[28px] leading-[34px] font-bold tracking-tight break-words">
-        {data.title}
-      </h1>
+      <div>
+        <h1 className="text-[28px] leading-[34px] font-bold tracking-tight break-words">
+          {data.title}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setSettings(({ key }) => ({ open: true, key: key + 1 }))}
+          className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+        >
+          <Settings aria-hidden="true" className="size-4" />
+          Paramètres : description, couverture
+        </button>
+      </div>
       <Tabs label="Sections de la formation" items={sectionTabs(data.id)} />
       <PublishBanner course={data} blockers={blockers} />
       <BuilderTree course={data} />
+      <SettingsDrawer
+        key={settings.key}
+        course={data}
+        open={settings.open}
+        onClose={() => setSettings(({ key }) => ({ open: false, key }))}
+      />
     </AdminPage>
   );
 }
