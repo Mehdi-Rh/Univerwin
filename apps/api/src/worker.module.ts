@@ -1,15 +1,12 @@
-import { Module, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { ffprobeProvider } from './modules/media/ffprobe.js';
+import { ProbeProcessor } from './modules/media/probe.processor.js';
+import { ProbeWorker } from './modules/media/probe.worker.js';
+import { SharedModule } from './shared/shared.module.js';
 
-@Module({})
-export class WorkerModule implements OnApplicationBootstrap, OnApplicationShutdown {
-  // Keeps the process up until it is stopped; remove once BullMQ processors hold it open.
-  private idleTimer: NodeJS.Timeout | undefined;
-
-  onApplicationBootstrap(): void {
-    this.idleTimer = setInterval(() => undefined, 60_000);
-  }
-
-  onApplicationShutdown(): void {
-    clearInterval(this.idleTimer);
-  }
-}
+// The worker process (R-ST-02): same code as the API, only the job processors.
+@Module({
+  imports: [SharedModule],
+  providers: [ffprobeProvider, ProbeProcessor, ProbeWorker],
+})
+export class WorkerModule {}
