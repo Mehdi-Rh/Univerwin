@@ -5,11 +5,9 @@ import {
   learnerGetCourseQueryKey,
   learnerGetPlaybackOptions,
 } from '@univerwin/contracts/query';
-import type { LearnerQuizMarker } from '@univerwin/contracts/types';
 import { CirclePlay, Lock } from 'lucide-react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { problemCode, problemMessage } from '../api/problem-messages';
-import { formatClock } from '../features/courses/next-action';
 import { findLesson, nextItem, requestedSecond } from '../features/player/lesson-state';
 import { LessonOutline } from '../features/player/LessonOutline';
 import { VideoPlayer } from '../features/player/VideoPlayer';
@@ -55,7 +53,6 @@ function EnrolCard({ courseId, error }: { courseId: string; error: unknown }) {
 export function Component() {
   const { id = '', videoId = '' } = useParams();
   const [search] = useSearchParams();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const courseKey = learnerGetCourseQueryKey({ path: { courseId: id } });
   const course = useQuery(learnerGetCourseOptions({ path: { courseId: id } }));
@@ -81,29 +78,19 @@ export function Component() {
   const place = findLesson(course.data.chapters, videoId);
   if (!place) return <ErrorState error={{ code: 'video_not_found' }} />;
 
-  // Task 25 replaces this hand-over with the quiz overlay.
-  const openQuiz = (marker: LearnerQuizMarker) =>
-    toasts.show({
-      tone: 'warning',
-      title: "Quiz à faire d'abord",
-      detail: `Répondez au quiz à ${formatClock(marker.atSecond)} pour continuer la vidéo.`,
-      action: {
-        label: 'Ouvrir le quiz',
-        onClick: () => void navigate(`/courses/${id}/quizzes/${marker.quizId}`),
-      },
-    });
-
+  const quizId = search.get('quiz');
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <VideoPlayer
-          key={videoId}
+          // A quiz link from the outline on this same video restarts the player on that quiz.
+          key={`${videoId}:${quizId ?? ''}`}
           playback={playback.data}
           courseId={id}
           poster={course.data.coverUrl}
           requestedStart={requestedSecond(search.get('t'))}
           next={nextItem(id, course.data.chapters, videoId)}
-          onQuiz={openQuiz}
+          openQuizId={quizId}
           onValidated={() => void queryClient.invalidateQueries({ queryKey: courseKey })}
           refreshUrl={async () => (await playback.refetch()).data?.url ?? null}
         />

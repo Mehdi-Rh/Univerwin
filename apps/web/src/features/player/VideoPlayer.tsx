@@ -17,6 +17,8 @@ import { Button, buttonClass } from '../../ui/Button';
 import { ErrorState } from '../../ui/States';
 import { toasts } from '../../ui/toast-store';
 import { formatClock } from '../courses/next-action';
+import { markSubmitted } from '../quiz/quiz-rules';
+import { QuizOverlay } from '../quiz/QuizOverlay';
 import type { NextItem } from './lesson-state';
 import {
   clampSeek,
@@ -46,7 +48,8 @@ type Props = {
   /** `?t=` from a deep link, in seconds. */
   requestedStart: number | null;
   next: NextItem | null;
-  onQuiz: (marker: LearnerQuizMarker) => void;
+  /** `?quiz=` from the outline: open this in-video quiz at once (L9). */
+  openQuizId: string | null;
   onValidated: () => void;
   /** A new signed URL when the current one stopped working (expired). */
   refreshUrl: () => Promise<string | null>;
@@ -61,21 +64,26 @@ export function VideoPlayer({
   poster,
   requestedStart,
   next,
-  onQuiz,
+  openQuizId,
   onValidated,
   refreshUrl,
 }: Props) {
   const duration = playback.durationSeconds;
-  const markers = playback.quizMarkers;
   const video = useRef<IosVideo>(null);
   const container = useRef<HTMLDivElement>(null);
   const nextLink = useRef<HTMLAnchorElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
 
   const [initial] = useState(() => {
     const reached = Math.max(playback.creditedSeconds, playback.resumeAt);
+    const asked = playback.quizMarkers.find((marker) => marker.quizId === openQuizId);
     return {
       reached,
-      start: startPosition(playback.resumeAt, reached, requestedStart),
+      quizId: asked?.quizId ?? null,
+      start:
+        asked && asked.atSecond <= reached
+          ? asked.atSecond
+          : startPosition(playback.resumeAt, reached, requestedStart),
       free: playback.completed || isValidated(playback.creditedSeconds, duration),
     };
   });
@@ -89,9 +97,19 @@ export function VideoPlayer({
   const [muted, setMuted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [broken, setBroken] = useState(false);
+  const [quizId, setQuizId] = useState<string | null>(initial.quizId);
+  // Submitted here: the player no longer stops at them (A-24), without refetching the signed URL.
+  const [submitted, setSubmitted] = useState<readonly string[]>([]);
+  const markers = submitted.reduce(markSubmitted, playback.quizMarkers);
   const limit = free ? duration : Math.min(reached, duration);
   // Media state that changes on every frame; kept out of renders.
-  const media = useRef({ last: initial.start, loaded: false, started: false, refreshed: false });
+  const media = useRef({
+    last: initial.start,
+    loaded: false,
+    started: false,
+    refreshed: false,
+    returnFocus: false,
+  });
 
   const stopAtQuiz = (marker: LearnerQuizMarker) => {
     const element = video.current;
@@ -101,7 +119,21 @@ export function VideoPlayer({
     media.current.last = marker.atSecond;
     setTime(marker.atSecond);
     if (element.webkitDisplayingFullscreen) element.webkitExitFullscreen?.();
-    onQuiz(marker);
+    setQuizId(marker.quizId);
+  };
+
+  /** L9: a submitted quiz's marker reopens it for a retake. */
+  const retakeQuiz = (marker: LearnerQuizMarker) => {
+    video.current?.pause();
+    if (marker.atSecond <= limit) seekTo(marker.atSecond);
+    setQuizId(marker.quizId);
+  };
+
+  /** "Continuer la vidéo": playback resumes and focus goes back to the player (NFR-EDU-6). */
+  const closeQuiz = () => {
+    setQuizId(null);
+    media.current.returnFocus = true;
+    void video.current?.play().catch(() => undefined);
   };
 
   const { report, waiting } = useProgressReporter(playback.videoId, {
@@ -153,6 +185,12 @@ export function VideoPlayer({
     if (ended) nextLink.current?.focus();
   }, [ended]);
 
+  useEffect(() => {
+    if (quizId !== null || !media.current.returnFocus) return;
+    media.current.returnFocus = false;
+    playButton.current?.focus();
+  }, [quizId]);
+
   const seekTo = (target: number) => {
     const element = video.current;
     if (!element) return;
@@ -184,7 +222,7 @@ export function VideoPlayer({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     const element = video.current;
-    if (!element || target.closest('[role="listbox"]')) return;
+    if (!element || quizId !== null || target.closest('[role="listbox"]')) return;
     switch (event.key) {
       case ' ':
         if (target.closest('button, a')) return;
@@ -216,7 +254,7 @@ export function VideoPlayer({
     media.current.refreshed = false;
     if (media.current.loaded) return;
     media.current.loaded = true;
-    if (initial.start > 0) {
+    if (initial.start > 0 && initial.quizId === null) {
       toasts.show({
         tone: 'info',
         title: `Reprise à ${formatClock(initial.start)}`,
@@ -291,6 +329,7 @@ export function VideoPlayer({
         poster={poster ?? undefined}
         preload="metadata"
         playsInline
+        inert={quizId !== null}
         muted={muted}
         onClick={togglePlay}
         onLoadedMetadata={onLoadedMetadata}
@@ -317,7 +356,10 @@ export function VideoPlayer({
       )}
 
       {!ended && !broken && (
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-slate-900/85 px-4 pt-2 pb-2.5 text-white max-md:px-2 max-md:pt-1 max-md:pb-1.5">
+        <div
+          inert={quizId !== null}
+          className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-slate-900/85 px-4 pt-2 pb-2.5 text-white max-md:px-2 max-md:pt-1 max-md:pb-1.5"
+        >
           <SeekBar
             time={time}
             duration={duration}
@@ -325,9 +367,11 @@ export function VideoPlayer({
             free={free}
             markers={markers}
             onSeek={seekTo}
+            onRetake={retakeQuiz}
           />
           <div className="flex items-center gap-1 text-[13px] max-md:text-xs">
             <button
+              ref={playButton}
               type="button"
               aria-label={playing ? 'Pause' : 'Lecture'}
               onClick={togglePlay}
@@ -392,7 +436,16 @@ export function VideoPlayer({
         </div>
       )}
 
-      {ended && (
+      {quizId !== null && (
+        <QuizOverlay
+          quizId={quizId}
+          courseId={courseId}
+          onSubmitted={() => setSubmitted((ids) => [...ids, quizId])}
+          onContinue={closeQuiz}
+        />
+      )}
+
+      {ended && quizId === null && (
         <div className="absolute inset-0 flex items-center justify-center bg-slate-900/72 p-3">
           <div
             role="dialog"

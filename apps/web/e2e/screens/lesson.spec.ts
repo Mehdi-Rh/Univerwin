@@ -247,7 +247,7 @@ test(
 );
 
 test(
-  'pauses at an unsubmitted quiz marker and points to the quiz',
+  'pauses at an unsubmitted quiz marker and opens the quiz over the video',
   { tag: '@local' },
   async ({ page }) => {
     await mockLesson(page, () => playback({ resumeAt: 28.5, creditedSeconds: 29 }));
@@ -255,8 +255,7 @@ test(
     await page.getByRole('button', { name: 'Lecture' }).click();
     await expect.poll(async () => (await media(page)).paused, { timeout: 5000 }).toBe(true);
     expect((await media(page)).time).toBeCloseTo(30, 1);
-    await expect(page.getByText('Répondez au quiz à 0:30 pour continuer la vidéo.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ouvrir le quiz' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
   },
 );
 
