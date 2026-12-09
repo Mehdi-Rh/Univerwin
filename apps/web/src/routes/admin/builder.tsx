@@ -7,6 +7,7 @@ import { problemCode, problemMessage } from '../../api/problem-messages';
 import { BuilderTree } from '../../features/builder/BuilderTree';
 import { publishBlockers } from '../../features/builder/builder-logic';
 import { SettingsDrawer } from '../../features/builder/SettingsDrawer';
+import { hasProcessing } from '../../features/builder/upload-rules';
 import { PublishBanner } from '../../features/builder/PublishBanner';
 import { StatusMenu } from '../../features/builder/StatusMenu';
 import { AdminPage } from '../../layouts/AdminLayout';
@@ -26,7 +27,10 @@ const sectionTabs = (courseId: string) => {
 /** Board 10: the course builder (P-01). */
 export function Component() {
   const { id = '' } = useParams();
-  const course = useQuery(adminGetCourseOptions({ path: { courseId: id } }));
+  const course = useQuery({
+    ...adminGetCourseOptions({ path: { courseId: id } }),
+    refetchInterval: (query) => (hasProcessing(query.state.data) ? 2000 : false),
+  });
   const crumbs = [{ label: 'Formations', to: '/admin' }];
   // A new key per opening gives the drawer a fresh copy of the course.
   const [settings, setSettings] = useState({ open: false, key: 0 });

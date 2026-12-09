@@ -38,9 +38,10 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Upload,
 } from 'lucide-react';
-import { useRef, useState, type CSSProperties } from 'react';
-import { Button } from '../../ui/Button';
+import { useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { Button, buttonClass } from '../../ui/Button';
 import { cx } from '../../ui/cx';
 import { Dialog } from '../../ui/Dialog';
 import { StatusPill } from '../../ui/StatusPill';
@@ -58,7 +59,10 @@ import {
   videoAnchor,
 } from './builder-logic';
 import { InlineTitle } from './InlineTitle';
+import { FileButton, ResendFile, UploadBar } from './UploadParts';
+import { uploadPercent, VIDEO_TYPE } from './upload-rules';
 import { useRefreshCourse, useReorder } from './use-course-tree';
+import { useVideoUpload, type VideoUpload } from './use-uploads';
 
 type Kind = 'chapter' | 'video' | 'list';
 const dragId = (kind: Kind, id: string) => `${kind}:${id}`;
@@ -76,6 +80,8 @@ const iconButton =
   'inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900';
 const handleClass =
   'inline-flex h-10 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-500 hover:text-slate-900';
+
+const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
 
 const sortableStyle = (
   transform: Parameters<typeof CSS.Translate.toString>[0],
@@ -107,6 +113,7 @@ type Removal = { kind: 'chapter' | 'video'; id: string; title: string };
 export function BuilderTree({ course }: { course: AdminCourse }) {
   const reorder = useReorder(course);
   const refresh = useRefreshCourse(course.id);
+  const videoUpload = useVideoUpload(course.id);
   // While dragging, the tree shows this local copy; the drop turns it into one API call.
   const [draft, setDraft] = useState<AdminChapter[] | null>(null);
   const [activeKind, setActiveKind] = useState<Kind | null>(null);
@@ -227,12 +234,30 @@ export function BuilderTree({ course }: { course: AdminCourse }) {
     </Button>
   );
 
+  // Multi-file drop is out of scope (task 29): one MP4 per drop.
+  const addVideo = (chapterId: string, files: File[]) => {
+    const [file, ...more] = files;
+    if (!file) return;
+    if (more.length > 0) {
+      return toasts.show({
+        tone: 'info',
+        title: 'Un seul fichier à la fois',
+        detail: 'Déposez les vidéos une par une.',
+      });
+    }
+    videoUpload.add(chapterId, file);
+  };
+
   const rowProps = {
     activeKind,
     renaming,
     onRename: setRenaming,
     onSave: rename,
     onRemove: setRemoval,
+    upload: videoUpload.state,
+    uploadBusy: videoUpload.busy,
+    onAddVideo: addVideo,
+    onResend: videoUpload.resend,
   };
 
   return (
@@ -306,6 +331,10 @@ type RowProps = {
   onRename: (id: string | null) => void;
   onSave: (kind: 'chapter' | 'video', id: string, title: string) => void;
   onRemove: (removal: Removal) => void;
+  upload: VideoUpload;
+  uploadBusy: boolean;
+  onAddVideo: (chapterId: string, files: File[]) => void;
+  onResend: (videoId: string, file: File) => void;
 };
 
 function ChapterCard({
@@ -313,7 +342,8 @@ function ChapterCard({
   number,
   ...props
 }: RowProps & { chapter: AdminChapter; number: number }) {
-  const { activeKind, renaming, onRename, onSave, onRemove } = props;
+  const { activeKind, renaming, onRename, onSave, onRemove, uploadBusy, onAddVideo } = props;
+  const [dropping, setDropping] = useState(false);
   const {
     attributes,
     listeners,
@@ -341,7 +371,22 @@ function ChapterCard({
       className={cx(
         'rounded-xl border border-slate-200 bg-white shadow-card focus:outline-2 focus:outline-amber-500',
         isDragging && 'relative z-10 shadow-pop',
+        dropping && 'outline-2 outline-indigo-500 outline-dashed',
       )}
+      onDragOver={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        setDropping(false);
+        onAddVideo(chapter.id, [...event.dataTransfer.files]);
+      }}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2.5">
         <button
@@ -408,6 +453,17 @@ function ChapterCard({
           <QuizRow quiz={endQuiz} className="border-t border-dashed border-slate-200 ps-11" />
         </div>
       )}
+      <div className="flex flex-wrap gap-2 px-4 pt-1 pb-4">
+        <FileButton
+          accept={VIDEO_TYPE}
+          busy={uploadBusy}
+          className={buttonClass('secondary')}
+          onFile={(file) => onAddVideo(chapter.id, [file])}
+        >
+          <Upload aria-hidden="true" className="size-4.5" />
+          Vidéos (glisser des MP4)
+        </FileButton>
+      </div>
     </section>
   );
 }
@@ -448,6 +504,8 @@ function VideoRow({
   onRename,
   onSave,
   onRemove,
+  upload,
+  onResend,
 }: RowProps & { video: AdminVideo; quizzes: AdminQuiz[] }) {
   const {
     attributes,
@@ -463,6 +521,8 @@ function VideoRow({
     attributes: { roleDescription: 'vidéo déplaçable' },
   });
   const editing = renaming === video.id;
+  const sending = upload.videoId === video.id;
+  const stalled = video.status === 'failed' || video.status === 'uploading';
 
   return (
     <li
@@ -504,11 +564,20 @@ function VideoRow({
             {video.title}
           </span>
         )}
+        {sending ? (
+          <UploadBar progress={upload.progress} />
+        ) : (
+          stalled && <ResendFile video={video} onFile={(file) => onResend(video.id, file)} />
+        )}
         <span className="w-12 text-end text-[13px] text-slate-600 tabular-nums">
           {video.durationSeconds === null ? '—' : formatClock(video.durationSeconds)}
         </span>
         <span className="flex justify-end sm:w-34">
-          <StatusPill kind={video.status} />
+          {sending ? (
+            <StatusPill kind="uploading" label={`${uploadPercent(upload.progress)} %`} />
+          ) : (
+            <StatusPill kind={video.status} />
+          )}
         </span>
         <ActionMenu
           label={`Actions de « ${video.title} »`}
