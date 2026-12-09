@@ -266,4 +266,13 @@ export const matrix: MatrixRow[] = [
       return agent.delete(`/admin/v1/questions/${question?.id}`);
     },
   },
+  {
+    op: 'publicGetCertificate',
+    access: 'public',
+    request: async ({ agent, f }) => {
+      const learner = await f.user();
+      const enrollment = await f.enrollment(learner.id, (await f.course()).id);
+      return agent.get(`/v1/certificates/${(await f.certificate(enrollment.id)).code}`);
+    },
+  },
 ];
