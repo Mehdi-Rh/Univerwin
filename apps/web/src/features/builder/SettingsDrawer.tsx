@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminUpdateCourseMutation } from '@univerwin/contracts/query';
 import type { AdminCourse } from '@univerwin/contracts/types';
+import { ImageUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { problemCode } from '../../api/problem-messages';
-import { Button } from '../../ui/Button';
+import { Button, buttonClass } from '../../ui/Button';
 import { CardCover } from '../../ui/Card';
 import { Dialog } from '../../ui/Dialog';
 import { Drawer } from '../../ui/Drawer';
@@ -19,7 +20,10 @@ import {
   settingsErrors,
   type SettingsErrors,
 } from './builder-logic';
+import { CoverProgress, FileButton } from './UploadParts';
+import { COVER_ACCEPT } from './upload-rules';
 import { courseKey, useRefreshCourse } from './use-course-tree';
+import { useCoverUpload } from './use-uploads';
 
 const DESCRIPTION_MAX = 5000;
 const FORM_ID = 'course-settings';
@@ -34,6 +38,7 @@ export function SettingsDrawer({ course, open, onClose }: Props) {
   const [errors, setErrors] = useState<SettingsErrors>({});
   const [confirming, setConfirming] = useState(false);
   const save = useMutation(adminUpdateCourseMutation());
+  const cover = useCoverUpload(course.id);
   const dirty = isDirty(course, draft);
 
   const requestClose = () => (dirty ? setConfirming(true) : onClose());
@@ -119,6 +124,19 @@ export function SettingsDrawer({ course, open, onClose }: Props) {
               </span>
             )}
           </div>
+          {cover.sending ? (
+            <CoverProgress {...cover.sending} />
+          ) : (
+            <FileButton
+              accept={COVER_ACCEPT}
+              className={buttonClass('secondary', 'self-start')}
+              onFile={cover.choose}
+            >
+              <ImageUp aria-hidden="true" className="size-4.5" />
+              {course.coverUrl ? 'Changer la couverture' : 'Choisir une image'}
+            </FileButton>
+          )}
+          <span className="text-xs text-slate-600">JPG, PNG ou WebP · 5 Mo max</span>
         </div>
       </form>
       <Dialog
