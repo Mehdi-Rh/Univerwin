@@ -21,16 +21,16 @@ import {
 } from './outline-state';
 import { formatClock } from './next-action';
 
-type Look = { icon: LucideIcon; label: string; tone: string };
+export type Look = { icon: LucideIcon; label: string; tone: string };
 
-const videoLook: Record<VideoState, Look> = {
+export const videoLook: Record<VideoState, Look> = {
   done: { icon: CircleCheck, label: 'Terminée', tone: 'text-emerald-600' },
   current: { icon: CirclePlay, label: 'En cours', tone: 'text-indigo-600' },
   started: { icon: CirclePlay, label: 'En cours', tone: 'text-slate-600' },
   new: { icon: Circle, label: 'Non commencée', tone: 'text-slate-500' },
 };
 
-const quizLook: Record<QuizState, Look> = {
+export const quizLook: Record<QuizState, Look> = {
   passed: { icon: CircleCheck, label: 'Quiz réussi', tone: 'text-emerald-600' },
   locked: { icon: Lock, label: 'Verrouillé', tone: 'text-slate-500' },
   retry: { icon: CircleHelp, label: 'Quiz à repasser', tone: 'text-slate-600' },
