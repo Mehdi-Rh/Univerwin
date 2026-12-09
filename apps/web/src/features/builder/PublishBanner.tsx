@@ -53,13 +53,16 @@ export function PublishBanner({
             return (
               <li key={`${blocker.reason}-${blocker.videoId ?? blocker.chapterId ?? ''}`}>
                 {anchor ? (
-                  <button
-                    type="button"
-                    onClick={() => goTo(anchor)}
-                    className="min-h-6 text-start underline underline-offset-2 hover:text-amber-900"
+                  <a
+                    href={`#${anchor}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      goTo(anchor);
+                    }}
+                    className="text-amber-700 underline underline-offset-2 hover:text-amber-900"
                   >
                     {item.text}
-                  </button>
+                  </a>
                 ) : (
                   item.text
                 )}

@@ -26,7 +26,7 @@ export function InlineTitle({ value, label, onSave, onDone }: Props) {
   };
 
   return (
-    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+    <span className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-x-3 gap-y-1">
       <input
         // The field appears because the admin asked to rename: focus goes straight to it.
         autoFocus

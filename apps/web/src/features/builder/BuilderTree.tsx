@@ -369,7 +369,7 @@ function ChapterCard({
             />
           </>
         ) : (
-          <h3 className="min-w-0 flex-1 text-[15px] leading-6 font-semibold">
+          <h3 className="min-w-0 flex-1 basis-48 text-[15px] leading-6 font-semibold">
             <span className="font-medium text-slate-600">Chapitre {number} · </span>
             {chapter.title}
           </h3>
@@ -500,7 +500,9 @@ function VideoRow({
             }}
           />
         ) : (
-          <span className="min-w-0 flex-1 text-[15px] font-medium break-words">{video.title}</span>
+          <span className="min-w-0 flex-1 basis-40 text-[15px] font-medium break-words">
+            {video.title}
+          </span>
         )}
         <span className="w-12 text-end text-[13px] text-slate-600 tabular-nums">
           {video.durationSeconds === null ? '—' : formatClock(video.durationSeconds)}
@@ -535,7 +537,7 @@ function QuizRow({ quiz, className }: { quiz: AdminQuiz; className: string }) {
   return (
     <div className={cx('flex min-h-11 flex-wrap items-center gap-x-2 py-1 pe-2', className)}>
       <ListChecks aria-hidden="true" className="size-4.5 shrink-0 text-indigo-600" />
-      <span className="flex-1 text-sm">{quizLine(quiz)}</span>
+      <span className="flex-1 basis-40 text-sm">{quizLine(quiz)}</span>
       <span className="text-[13px] text-slate-600">{quizMeta(quiz)}</span>
     </div>
   );
