@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer, type ViteDevServer } from 'vite';
@@ -24,23 +24,24 @@ const viewports = [
 const admin = { id: 'a', name: 'Admin', email: 'admin@univerwin.dz', role: 'admin' };
 const learner = { id: 'l', name: 'Sara', email: 'sara@univerwin.dz', role: 'learner' };
 
-const problem = (status: number, code: string, extra = {}) => ({
+type Reply = NonNullable<Parameters<Route['fulfill']>[0]>;
+
+const problem = (status: number, code: string, extra = {}): Reply => ({
   status,
   contentType: 'application/problem+json',
   body: JSON.stringify({ type: 'about:blank', title: 'x', status, code, ...extra }),
 });
 
 /** `/v1/me` answers 401 until login succeeds, like the real API. */
-async function mockApi(page: Page, login: (body: { email: string }) => object) {
+async function mockApi(page: Page, login: (body: { email: string }) => Reply) {
   let me: object | null = null;
   await page.route('**/v1/me', (route) =>
-    me ? route.fulfill({ json: me }) : route.fulfill(problem(401, 'unauthenticated')),
+    route.fulfill(me ? { json: me } : problem(401, 'unauthenticated')),
   );
   await page.route('**/v1/auth/login', (route) => {
-    const result = login(route.request().postDataJSON() as { email: string });
-    if ('status' in result) return route.fulfill(result);
-    me = result;
-    return route.fulfill({ json: result });
+    const reply = login(route.request().postDataJSON() as { email: string });
+    if (reply.json) me = reply.json as object;
+    return route.fulfill(reply);
   });
   await page.route('**/v1/me/courses**', (route) =>
     route.fulfill({ json: { items: [], nextCursor: null } }),
@@ -53,7 +54,7 @@ const fill = async (page: Page, email: string, password: string) => {
 };
 
 test('admin lands on /admin, learner on /, Enter submits', { tag: '@local' }, async ({ page }) => {
-  await mockApi(page, ({ email }) => (email.startsWith('admin') ? admin : learner));
+  await mockApi(page, ({ email }) => ({ json: email.startsWith('admin') ? admin : learner }));
   await page.goto(`${base}login`);
   await expect(page.getByLabel('E-mail', { exact: true })).toBeFocused();
   await fill(page, 'admin@univerwin.dz', 'secret');
@@ -62,7 +63,7 @@ test('admin lands on /admin, learner on /, Enter submits', { tag: '@local' }, as
 
   await page.context().clearCookies();
   const other = await page.context().newPage();
-  await mockApi(other, () => learner);
+  await mockApi(other, () => ({ json: learner }));
   await other.goto(`${base}login`);
   await fill(other, 'sara@univerwin.dz', 'secret');
   await other.getByRole('button', { name: 'Se connecter' }).click();
@@ -73,7 +74,7 @@ test(
   'next brings the user back and shows the expired notice',
   { tag: '@local' },
   async ({ page }) => {
-    await mockApi(page, () => learner);
+    await mockApi(page, () => ({ json: learner }));
     await page.goto(`${base}login?next=%2Fcatalogue`);
     await expect(page.getByRole('status').filter({ hasText: 'Session expirée' })).toBeVisible();
     await fill(page, 'sara@univerwin.dz', 'secret');
