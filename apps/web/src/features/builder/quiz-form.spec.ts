@@ -24,6 +24,7 @@ import {
   withQuestionId,
   type QuestionDraft,
   type QuizDraft,
+  type SaveStep,
 } from './quiz-form';
 
 const video = (id: string, status = 'ready', durationSeconds: number | null = 312): AdminVideo =>
@@ -380,7 +381,7 @@ describe('server errors', () => {
       code: 'validation_failed',
       errors: [{ path: 'body.options', message: 'Au moins une bonne réponse.' }],
     };
-    const step = { kind: 'createQuestion', key: 'k', body: { prompt: 'x', options: [] } } as const;
+    const step: SaveStep = { kind: 'createQuestion', key: 'k', body: { prompt: 'x', options: [] } };
     expect(serverIssues(error, step)).toEqual({
       fields: {},
       questions: { k: ['Au moins une bonne réponse.'] },
