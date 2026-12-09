@@ -4,6 +4,9 @@ import { SearchX } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { problemCode, problemMessage } from '../../api/problem-messages';
 import { BuilderTree } from '../../features/builder/BuilderTree';
+import { publishBlockers } from '../../features/builder/builder-logic';
+import { PublishBanner } from '../../features/builder/PublishBanner';
+import { StatusMenu } from '../../features/builder/StatusMenu';
 import { AdminPage } from '../../layouts/AdminLayout';
 import { buttonClass } from '../../ui/Button';
 import { EmptyState, ErrorState, Loading, Skeleton } from '../../ui/States';
@@ -70,12 +73,17 @@ export function Component() {
   }
 
   const data = course.data;
+  const blockers = publishBlockers(data.chapters);
   return (
-    <AdminPage crumbs={[...crumbs, { label: data.title }]}>
+    <AdminPage
+      crumbs={[...crumbs, { label: data.title }]}
+      actions={<StatusMenu course={data} blockers={blockers.length} />}
+    >
       <h1 className="text-[28px] leading-[34px] font-bold tracking-tight break-words">
         {data.title}
       </h1>
       <Tabs label="Sections de la formation" items={sectionTabs(data.id)} />
+      <PublishBanner course={data} blockers={blockers} />
       <BuilderTree course={data} />
     </AdminPage>
   );
