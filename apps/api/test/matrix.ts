@@ -69,6 +69,26 @@ export const matrix: MatrixRow[] = [
     },
   },
   {
+    op: 'adminListCourseLearners',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course } = await f.courseTree();
+      await f.enrollment((await f.user()).id, course.id);
+      return agent.get(`/admin/v1/courses/${course.id}/learners`);
+    },
+  },
+  {
+    op: 'adminGetCourseLearner',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course, chapters } = await f.courseTree();
+      const learner = await f.user();
+      const enrollment = await f.enrollment(learner.id, course.id);
+      if (chapters[0]?.endQuiz) await f.attempt(enrollment.id, chapters[0].endQuiz);
+      return agent.get(`/admin/v1/courses/${course.id}/learners/${learner.id}`);
+    },
+  },
+  {
     op: 'adminCreateCourse',
     access: 'admin',
     request: ({ agent }) =>

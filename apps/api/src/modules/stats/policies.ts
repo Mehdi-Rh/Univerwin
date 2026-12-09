@@ -46,3 +46,16 @@ export function dropOff(creditedSeconds: readonly number[], durationSeconds: num
   }
   return buckets;
 }
+
+export type LearnerSort = 'progress' | 'lastActivity' | 'name';
+
+/** A cursor made for another sort key would compare a number to text: refuse it as tampered. */
+export function fitsSort(sort: LearnerSort, key: string | number): boolean {
+  return sort === 'progress' ? typeof key === 'number' : typeof key === 'string';
+}
+
+/** Share of the video really watched (credit, not cursor position), as an integer %. */
+export function creditedPercent(creditedSeconds: number, durationSeconds: number): number {
+  if (durationSeconds <= 0) return 0;
+  return Math.min(100, Math.floor((creditedSeconds * 100) / durationSeconds));
+}
