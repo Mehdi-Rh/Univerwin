@@ -300,6 +300,17 @@ export const matrix: MatrixRow[] = [
     },
   },
   {
+    op: 'learnerReportProgress',
+    access: 'learner',
+    request: async ({ agent, f, user }) => {
+      const tree = await f.courseTree();
+      if (user) await f.enrollment(user.id, tree.course.id);
+      return agent
+        .post(`/v1/videos/${tree.chapters[0]?.videos[0]?.id}/progress`)
+        .send({ position: 0, clientSeq: 1 });
+    },
+  },
+  {
     op: 'publicGetCertificate',
     access: 'public',
     request: async ({ agent, f }) => {

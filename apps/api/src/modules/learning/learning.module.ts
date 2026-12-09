@@ -8,10 +8,18 @@ import { EnrollmentsController } from './enrollments.controller.js';
 import { EnrollmentsService } from './enrollments.service.js';
 import { PlaybackController } from './playback.controller.js';
 import { PlaybackService } from './playback.service.js';
+import { ProgressController } from './progress.controller.js';
+import { ProgressService } from './progress.service.js';
 
 @Module({
   imports: [CertificatesModule],
-  controllers: [CatalogController, CoursesController, EnrollmentsController, PlaybackController],
-  providers: [CatalogService, CoursesService, EnrollmentsService, PlaybackService],
+  controllers: [
+    CatalogController,
+    CoursesController,
+    EnrollmentsController,
+    PlaybackController,
+    ProgressController,
+  ],
+  providers: [CatalogService, CoursesService, EnrollmentsService, PlaybackService, ProgressService],
 })
 export class LearningModule {}
