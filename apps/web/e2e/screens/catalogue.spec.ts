@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer, type ViteDevServer } from 'vite';
@@ -60,7 +60,7 @@ async function mockApi(page: Page, catalogue: Handler) {
   await page.route('**/v1/courses', catalogue);
 }
 
-const pages: Handler = (route) => {
+const pages = (route: Route): Promise<void> => {
   const cursor = new URL(route.request().url()).searchParams.get('cursor');
   return route.fulfill({ json: cursor === 'cursor-2' ? secondPage : firstPage });
 };
@@ -72,7 +72,7 @@ test(
     const cursors: (string | null)[] = [];
     await mockApi(page, (route, request) => {
       cursors.push(new URL(request.url()).searchParams.get('cursor'));
-      return pages(route, request);
+      return pages(route);
     });
     await page.goto(`${base}catalogue`);
     await expect(page.getByRole('article')).toHaveCount(3);
@@ -108,7 +108,7 @@ test('empty and error states', { tag: '@local' }, async ({ page }) => {
   let fail = true;
   await page.unroute('**/v1/courses?**');
   await page.unroute('**/v1/courses');
-  await mockApi(page, (route, request) =>
+  await mockApi(page, (route) =>
     fail
       ? route.fulfill({
           status: 500,
@@ -120,7 +120,7 @@ test('empty and error states', { tag: '@local' }, async ({ page }) => {
             code: 'internal_error',
           }),
         })
-      : pages(route, request),
+      : pages(route),
   );
   await page.goto(`${base}catalogue`);
   await expect(page.getByRole('alert')).toContainText('Impossible de charger les formations.', {
