@@ -1,4 +1,4 @@
-import type { PublishBlocker } from '../../shared/errors/app-error.js';
+import type { PublishBlocker, ValidationIssue } from '../../shared/errors/app-error.js';
 
 export type CourseStatus = 'draft' | 'published' | 'archived';
 
@@ -43,6 +43,7 @@ export function isCoverKeyOf(courseId: string, key: string): boolean {
 export const MAX_CHAPTERS_PER_COURSE = 50;
 export const MAX_VIDEOS_PER_CHAPTER = 50;
 export const MAX_QUIZZES_PER_CHAPTER = 20;
+export const MAX_QUESTIONS_PER_QUIZ = 50;
 
 // A reorder must list every current id exactly once and nothing else (order_mismatch otherwise).
 export function isExactOrder(given: string[], current: string[]): boolean {
@@ -52,4 +53,50 @@ export function isExactOrder(given: string[], current: string[]): boolean {
     given.length === current.length &&
     current.every((id) => givenSet.has(id))
   );
+}
+
+export interface QuizPlacement {
+  placement: 'in_video' | 'chapter_end';
+  videoId: string | null;
+  atSecond: number | null;
+}
+
+// PATCH: switching to chapter_end drops the video; staying in_video keeps what the body leaves out.
+export function mergePlacement(
+  current: QuizPlacement,
+  change: { placement?: QuizPlacement['placement']; videoId?: string; atSecond?: number },
+): QuizPlacement {
+  const placement = change.placement ?? current.placement;
+  const keep = placement === 'in_video' && current.placement === 'in_video';
+  return {
+    placement,
+    videoId: change.videoId ?? (keep ? current.videoId : null),
+    atSecond: change.atSecond ?? (keep ? current.atSecond : null),
+  };
+}
+
+// In-video needs a video and a second; end-of-chapter takes neither (06a CHECK, said as 422 first).
+export function placementIssues({
+  placement,
+  videoId,
+  atSecond,
+}: QuizPlacement): ValidationIssue[] {
+  const inVideo = placement === 'in_video';
+  const message = inVideo
+    ? 'Required for an in-video quiz.'
+    : 'Not allowed for an end-of-chapter quiz.';
+  return [
+    ...((videoId === null) === inVideo ? [{ path: 'body.videoId', message }] : []),
+    ...((atSecond === null) === inVideo ? [{ path: 'body.atSecond', message }] : []),
+  ];
+}
+
+// FR-ADM-6: the quiz must show while the video still plays.
+export function isWithinVideo(atSecond: number, durationSeconds: number): boolean {
+  return atSecond < durationSeconds;
+}
+
+// A-08: at least one correct option (the contract already asks for 2–10 options).
+export function hasCorrectOption(options: { isCorrect: boolean }[]): boolean {
+  return options.some((option) => option.isCorrect);
 }

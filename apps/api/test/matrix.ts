@@ -189,4 +189,35 @@ export const matrix: MatrixRow[] = [
         .post(`/admin/v1/courses/${(await f.course()).id}/cover-upload`)
         .send({ contentType: 'image/png' }),
   },
+  {
+    op: 'adminCreateQuiz',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const chapter = (await f.courseTree({ chapters: [{}] })).chapters[0];
+      return agent.post(`/admin/v1/chapters/${chapter?.id}/quizzes`).send({
+        title: 'Checkpoint',
+        placement: 'in_video',
+        videoId: chapter?.videos[0]?.id,
+        atSecond: 30,
+        passScore: 70,
+        required: true,
+      });
+    },
+  },
+  {
+    op: 'adminUpdateQuiz',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const quiz = (await f.courseTree()).chapters[0]?.endQuiz;
+      return agent.patch(`/admin/v1/quizzes/${quiz?.id}`).send({ passScore: 80 });
+    },
+  },
+  {
+    op: 'adminDeleteQuiz',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const quiz = (await f.courseTree()).chapters[0]?.endQuiz;
+      return agent.delete(`/admin/v1/quizzes/${quiz?.id}`);
+    },
+  },
 ];
