@@ -34,7 +34,7 @@ export function putFile(
   });
 }
 
-/** One upload at a time with its progress; the presigned URL comes from a generated hook. */
+/** One upload at a time; `progress` keeps the last value until the next upload starts. */
 export function useUpload() {
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const mutation = useMutation({
@@ -50,7 +50,6 @@ export function useUpload() {
         }),
       );
     },
-    onSettled: () => setProgress(null),
   });
   return { upload: mutation.mutateAsync, progress, isPending: mutation.isPending };
 }
