@@ -16,6 +16,7 @@ export const routes: RouteObject[] = [
           { path: 'catalogue', lazy: () => import('../routes/catalogue') },
           { path: 'courses/:id', lazy: () => import('../routes/course') },
           { path: 'courses/:id/videos/:videoId', lazy: () => import('../routes/lesson') },
+          { path: 'courses/:id/quizzes/:quizId', lazy: () => import('../routes/quiz') },
         ],
       },
       {
