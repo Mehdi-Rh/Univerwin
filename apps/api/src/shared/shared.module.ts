@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { Clock } from './clock.js';
 import { DB, DbShutdown, dbProvider } from './db/db.provider.js';
 import { ProblemFilter } from './errors/problem.filter.js';
+import { Storage, storageConfigProvider } from './storage/storage.js';
 import { VALKEY, ValkeyShutdown, valkeyProvider } from './valkey/valkey.provider.js';
 
 @Global()
@@ -13,8 +14,10 @@ import { VALKEY, ValkeyShutdown, valkeyProvider } from './valkey/valkey.provider
     valkeyProvider,
     ValkeyShutdown,
     Clock,
+    storageConfigProvider,
+    Storage,
     { provide: APP_FILTER, useClass: ProblemFilter },
   ],
-  exports: [DB, VALKEY, Clock],
+  exports: [DB, VALKEY, Clock, Storage],
 })
 export class SharedModule {}

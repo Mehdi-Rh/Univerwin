@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module.js';
 import { Clock } from '../src/shared/clock.js';
 import { createDb, type Database } from '../src/shared/db/db.js';
 import { DB } from '../src/shared/db/db.provider.js';
+import { STORAGE_CONFIG } from '../src/shared/storage/storage.js';
 import { createValkey, VALKEY } from '../src/shared/valkey/valkey.provider.js';
 import { factories, TEST_PASSWORD, type Role, type User } from './factories.js';
 
@@ -32,7 +33,7 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-// The real AppModule on the run's Postgres and Valkey; `controllers` adds test-only routes.
+// The real AppModule on the run's Postgres, Valkey and MinIO; `controllers` adds test-only routes.
 export async function createTestApp(
   options: { controllers?: Type[]; valkeyUrl?: string } = {},
 ): Promise<TestApp> {
@@ -48,6 +49,8 @@ export async function createTestApp(
     .useValue(createValkey(options.valkeyUrl ?? inject('valkeyUrl')))
     .overrideProvider(Clock)
     .useValue(clock)
+    .overrideProvider(STORAGE_CONFIG)
+    .useValue(inject('storage'))
     .compile();
   const app = moduleRef.createNestApplication();
   await app.init();

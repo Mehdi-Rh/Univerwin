@@ -9,13 +9,19 @@ const apiDir = join(import.meta.dirname, '..');
 async function bootAndStop(entry: string, readyLog: string): Promise<number | null> {
   const child = spawn('node', [join('dist', entry)], {
     cwd: apiDir,
-    // Postgres and Valkey are only needed by requests, so boot needs the variables, not the servers.
+    // Postgres, Valkey and MinIO are only needed by requests, so boot needs the variables, not the servers.
     env: {
       ...process.env,
       PORT: '0',
       NO_COLOR: '1',
       DATABASE_URL: 'postgres://boot@127.0.0.1:1/boot',
       VALKEY_URL: 'redis://127.0.0.1:1',
+      S3_INTERNAL_ENDPOINT: 'http://127.0.0.1:1',
+      S3_PUBLIC_ENDPOINT: 'http://127.0.0.1:1',
+      S3_REGION: 'us-east-1',
+      S3_BUCKET: 'boot',
+      S3_ACCESS_KEY: 'boot',
+      S3_SECRET_KEY: 'boot-secret',
     },
   });
   let output = '';
