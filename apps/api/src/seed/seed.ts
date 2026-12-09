@@ -1,10 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RunFfprobe } from '../modules/media/ffprobe.js';
+import { CertificateProcessor } from '../modules/certificates/certificate.processor.js';
 import { ProbeProcessor } from '../modules/media/probe.processor.js';
 import type { Database } from '../shared/db/db.js';
 import type { Storage } from '../shared/storage/storage.js';
 import { insertCourses, insertUsers, videoUploads } from './content.js';
+import { insertJourneys } from './journeys.js';
 import { SEED_USERS } from './story.js';
 
 export interface SeedDeps {
@@ -25,11 +27,23 @@ export async function seed(deps: SeedDeps): Promise<'seeded' | 'skipped'> {
     const body = await readFile(join(deps.mediaDir, upload.clip));
     await deps.storage.put(upload.storageKey, body, 'video/mp4');
   }
-  await deps.db.transaction().execute(async (trx) => {
-    await insertUsers(trx);
+  const enrollments = await deps.db.transaction().execute(async (trx) => {
+    const users = await insertUsers(trx);
     const probe = new ProbeProcessor(trx, deps.storage, deps.ffprobe);
-    await insertCourses(trx, uploads, probe, new Date(deps.now.getTime() - 20 * DAY_MS));
+    const content = await insertCourses(
+      trx,
+      uploads,
+      probe,
+      new Date(deps.now.getTime() - 20 * DAY_MS),
+    );
+    return insertJourneys(trx, { users, ...content }, deps.now);
   });
+  // The real certificate job decides who gets one, at the time of their last activity.
+  for (const enrollment of enrollments) {
+    await new CertificateProcessor(deps.db, { now: () => enrollment.lastActivityAt }).run(
+      enrollment.id,
+    );
+  }
   return 'seeded';
 }
 

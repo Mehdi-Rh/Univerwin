@@ -251,3 +251,80 @@ export const SEED_COURSES: readonly SeedCourse[] = [
     ],
   },
 ];
+
+// `until` stops the video at that second (default: the end); `wrong` answers the first N questions wrongly.
+export type SeedStep = { watch: string; until?: number } | { quiz: string; wrong?: number };
+
+export interface SeedJourney {
+  user: string;
+  course: string;
+  sessions: readonly { daysAgo: number; steps: readonly SeedStep[] }[];
+}
+
+// Sara 62 %, Yacine 100 % with a certificate, Lina 25 % on Python; Lina has not started Sécurité des données.
+export const SEED_JOURNEYS: readonly SeedJourney[] = [
+  {
+    user: 'sara',
+    course: 'python',
+    sessions: [
+      { daysAgo: 13, steps: [{ watch: 'install' }, { watch: 'first' }] },
+      { daysAgo: 12, steps: [{ quiz: 'intro-end', wrong: 1 }, { quiz: 'intro-end' }] },
+      { daysAgo: 5, steps: [{ watch: 'for', until: 20 }, { quiz: 'for-quiz' }, { watch: 'for' }] },
+      {
+        daysAgo: 0,
+        steps: [
+          { watch: 'while', until: 20 },
+          { quiz: 'while-quiz' },
+          { watch: 'while', until: 28 },
+        ],
+      },
+    ],
+  },
+  {
+    user: 'sara',
+    course: 'security',
+    sessions: [
+      {
+        daysAgo: 6,
+        steps: [
+          { watch: 'passwords', until: 25 },
+          { quiz: 'passwords-quiz', wrong: 1 },
+          { watch: 'passwords' },
+        ],
+      },
+    ],
+  },
+  {
+    user: 'yacine',
+    course: 'python',
+    sessions: [
+      { daysAgo: 13, steps: [{ watch: 'install' }, { watch: 'first' }, { quiz: 'intro-end' }] },
+      {
+        daysAgo: 8,
+        steps: [
+          { watch: 'for', until: 20 },
+          { quiz: 'for-quiz' },
+          { watch: 'for' },
+          { watch: 'while', until: 20 },
+          { quiz: 'while-quiz' },
+          { watch: 'while' },
+        ],
+      },
+      { daysAgo: 4, steps: [{ quiz: 'loops-end' }] },
+      { daysAgo: 2, steps: [{ watch: 'def', until: 15 }, { quiz: 'def-quiz' }, { watch: 'def' }] },
+    ],
+  },
+  {
+    user: 'yacine',
+    course: 'security',
+    sessions: [{ daysAgo: 11, steps: [{ watch: 'passwords', until: 10 }] }],
+  },
+  {
+    user: 'lina',
+    course: 'python',
+    sessions: [
+      { daysAgo: 10, steps: [{ watch: 'install' }, { watch: 'first' }] },
+      { daysAgo: 9, steps: [{ quiz: 'intro-end', wrong: 1 }] },
+    ],
+  },
+];
