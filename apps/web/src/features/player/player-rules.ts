@@ -38,7 +38,7 @@ export function crossedQuiz(
   );
 }
 
-/** Pointer position on the bar as a share of its width; reversed in right-to-left pages. */
+/** Pointer position on the bar as a share of its width; reversed in RTL pages. */
 export function pointerShare(x: number, start: number, width: number, rtl: boolean): number {
   if (width <= 0) return 0;
   const share = Math.min(Math.max(0, (x - start) / width), 1);
