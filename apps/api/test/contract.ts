@@ -30,3 +30,9 @@ export function expectContract<O extends Op>(res: Response, op: O): ResponseOf<O
   const body: unknown = res.status === 204 ? undefined : res.body;
   return responseSchema(op).parse(body) as ResponseOf<O>;
 }
+
+// Field names that would leak answers or storage keys to a learner (R-AU-05, R-MD-02).
+export function leakedFields(body: unknown): string[] {
+  const text = JSON.stringify(body);
+  return ['isCorrect', 'storageKey', 'coverKey'].filter((name) => text.includes(`"${name}"`));
+}
