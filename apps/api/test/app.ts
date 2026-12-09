@@ -8,7 +8,8 @@ import { AppModule } from '../src/app.module.js';
 import { Clock } from '../src/shared/clock.js';
 import { createDb, type Database } from '../src/shared/db/db.js';
 import { DB } from '../src/shared/db/db.provider.js';
-import { factories, type Role, type User } from './factories.js';
+import { createValkey, VALKEY } from '../src/shared/valkey/valkey.provider.js';
+import { factories, TEST_PASSWORD, type Role, type User } from './factories.js';
 
 // The time tests set: starts at a fixed instant and only moves when told to.
 export class FakeClock extends Clock {
@@ -31,8 +32,10 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-// The real AppModule on the run's Postgres; `controllers` adds test-only routes.
-export async function createTestApp(options: { controllers?: Type[] } = {}): Promise<TestApp> {
+// The real AppModule on the run's Postgres and Valkey; `controllers` adds test-only routes.
+export async function createTestApp(
+  options: { controllers?: Type[]; valkeyUrl?: string } = {},
+): Promise<TestApp> {
   const db = createDb(inject('databaseUrl'));
   const clock = new FakeClock();
   const moduleRef = await Test.createTestingModule({
@@ -41,16 +44,16 @@ export async function createTestApp(options: { controllers?: Type[] } = {}): Pro
   })
     .overrideProvider(DB)
     .useValue(db)
+    .overrideProvider(VALKEY)
+    .useValue(createValkey(options.valkeyUrl ?? inject('valkeyUrl')))
     .overrideProvider(Clock)
     .useValue(clock)
     .compile();
   const app = moduleRef.createNestApplication();
   await app.init();
-  // Closing the app destroys the pool (DbShutdown).
+  // Closing the app destroys the pool (DbShutdown) and the Valkey client (ValkeyShutdown).
   return { app, server: app.getHttpServer() as Server, db, clock, close: () => app.close() };
 }
-
-export const TEST_PASSWORD = 'correct horse battery staple';
 
 export interface LoggedIn {
   agent: TestAgent;

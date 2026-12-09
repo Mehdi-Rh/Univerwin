@@ -9,12 +9,13 @@ const apiDir = join(import.meta.dirname, '..');
 async function bootAndStop(entry: string, readyLog: string): Promise<number | null> {
   const child = spawn('node', [join('dist', entry)], {
     cwd: apiDir,
-    // The pool connects on first query only, so boot needs the variable, not a database.
+    // Postgres and Valkey are only needed by requests, so boot needs the variables, not the servers.
     env: {
       ...process.env,
       PORT: '0',
       NO_COLOR: '1',
       DATABASE_URL: 'postgres://boot@127.0.0.1:1/boot',
+      VALKEY_URL: 'redis://127.0.0.1:1',
     },
   });
   let output = '';

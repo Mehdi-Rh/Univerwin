@@ -53,8 +53,10 @@ export interface CourseTree {
   chapters: (Chapter & { videos: (Video & { quizzes: Quiz[] })[]; endQuiz: Quiz | null })[];
 }
 
-// Placeholder until auth (task 07) hashes TEST_PASSWORD here, so loginAs can log in.
-export const TEST_PASSWORD_HASH = 'unset-until-task-07';
+export const TEST_PASSWORD = 'correct horse battery staple';
+// Its scrypt hash, stored on every factory user so loginAs can log in; password.spec.ts checks it.
+export const TEST_PASSWORD_HASH =
+  'scrypt$1ACp-GI1goGE0t3i4LsG4A$9qPhAJIBrqUFD6bryNYvKe7sG6QDCWgzY2BdrYU2TVXrS53Ot18id8qx4FIu7tlEq3LFTEVMKdhuAvOjF0Qzuw';
 
 const base32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
