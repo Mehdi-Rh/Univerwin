@@ -27,16 +27,16 @@ Ports can be changed in `.env` (`WEB_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT`).
 
 ## Seed accounts
 
-<!-- FINAL (task 35): fill from seed/ once task 33 is done. Demo passwords only, not secrets. -->
+Demo passwords only, not secrets.
 
 | Role | Email | Password | State in seed |
 |---|---|---|---|
-| admin | TODO | TODO | none |
-| learner | TODO | TODO | TODO (e.g. new, nothing started) |
-| learner | TODO | TODO | TODO (e.g. halfway through a course) |
-| learner | TODO | TODO | TODO (e.g. finished a course, has a certificate) |
+| admin | amel@univerwin.dz | amel-demo | Amel Haddad: builds courses, sees the statistics |
+| learner | sara@univerwin.dz | sara-demo | Sara: halfway through "Python débutant" (62 %, failed then retook a quiz), 25 % in "Sécurité des données" |
+| learner | yacine@univerwin.dz | yacine-demo | Yacine: finished "Python débutant" (100 %), has a certificate |
+| learner | lina@univerwin.dz | lina-demo | Lina: 25 % in "Python débutant"; has not started "Sécurité des données" (good for a fresh run) |
 
-The seed also has 2 published courses (both quiz types, in-video and end-of-chapter) and 1 draft course.
+The seed also has 2 published courses (both quiz types, in-video and end-of-chapter; a multi-answer question in "Sécurité des données") and 1 draft course ("Git au quotidien", seen by the admin only). Activity is spread over the last 14 days. The seed runs on every `docker compose up` and does nothing when its data is already there.
 
 ## Run the tests
 
