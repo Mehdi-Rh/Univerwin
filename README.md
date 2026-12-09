@@ -31,7 +31,7 @@ Ports can be changed in `.env` (`WEB_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT`).
 
 | Role | Email | Password | State in seed |
 |---|---|---|---|
-| admin | TODO | TODO | – |
+| admin | TODO | TODO | none |
 | learner | TODO | TODO | TODO (e.g. new, nothing started) |
 | learner | TODO | TODO | TODO (e.g. halfway through a course) |
 | learner | TODO | TODO | TODO (e.g. finished a course, has a certificate) |
@@ -45,12 +45,14 @@ Integration tests start their own Postgres, Valkey and MinIO containers (Testcon
 ```bash
 pnpm install
 pnpm test           # all unit + integration tests
-pnpm test:critical  # only the high-risk tests (what CI runs on every push)
+pnpm test:critical  # only the high-risk tests (CI runs these on every push)
 pnpm test:e2e       # the Playwright journey: watch a video, answer the quiz, progress saved
 pnpm verify         # lint, typecheck, convention checks, generated files clean, all tests
 ```
 
-What is tested, and why: every route is tested for the 3 callers (anonymous, learner, admin), its happy path and a validation error; the progression, scoring and certificate rules have unit tests; one end-to-end test walks the learner journey. <!-- FINAL (task 35): add the final test counts (files / tests) and the e2e + axe result. -->
+What is tested: every API route is called as anonymous, learner and admin (one table drives these tests: [`matrix.ts`](apps/api/test/matrix.ts)), plus its happy path and a validation error. The progression, scoring and certificate rules have unit tests. One end-to-end test walks the learner journey. <!-- FINAL (task 35): final test counts; confirm the e2e and the axe check exist (task 34). -->
+
+CI ([`ci.yml`](.github/workflows/ci.yml)) runs on every push: lint, typecheck, convention checks, generated files, `pnpm test:critical` and the e2e. A manual run also runs the full suite.
 
 ## Project layout
 
@@ -73,18 +75,21 @@ The API contract is written in TypeSpec (`packages/contracts/src/*.tsp`). Everyt
 pnpm gen   # TypeSpec → OpenAPI → typed client and TanStack Query hooks; migrations → Kysely DB types
 ```
 
+`pnpm gen` needs Docker: the database types come from a temporary Postgres with the real migrations applied.
+
 `pnpm check:gen` fails if a generated file is out of date.
 
 ## Stack
 
 | Part | Choice |
 |---|---|
-| API | NestJS, Kysely (typed SQL, no ORM), zod validation, errors as RFC 9457 `problem+json` with stable codes |
-| Jobs | BullMQ on Valkey (video probe, certificate issue), idempotent so a job can safely run twice |
+| Runtime | Node 24, pnpm workspaces |
+| API | NestJS 12, Kysely (typed SQL, no ORM), zod 4 validation, errors as RFC 9457 `problem+json` with stable codes |
+| Jobs | BullMQ on Valkey 8 (video check with ffprobe, certificate issue); each job can safely run twice |
 | Data | Postgres 17 (UUIDv7 keys, CHECK constraints, soft delete), MinIO for video files (presigned upload and playback URLs) |
 | Contract | TypeSpec → OpenAPI → hey-api client and TanStack Query hooks |
-| Web | React, Vite, Tailwind, TanStack Query |
-| Tests | Vitest + Testcontainers + supertest, Playwright + axe |
+| Web | React 19, Vite 8, Tailwind 4, the generated TanStack Query hooks <!-- FINAL: confirm after tasks 19 to 32 (router, other libraries) --> |
+| Tests | Vitest 5 + Testcontainers + supertest; Playwright for the e2e <!-- FINAL: add axe after task 34 --> |
 
 ## Spec gaps and decisions
 
@@ -92,13 +97,12 @@ The brief leaves a few points open. I filled each one with a documented decision
 
 ## Edtech considerations
 
-<!-- FINAL (task 35): check each line against the finished app, keep ~15 lines. -->
 - **Learning integrity:** progress is credited by the server, at most 2× real time, so seeking ahead or a fake request can't complete a video ([anti-skip rules](DESIGN.md#anti-skip-rules)).
-- **Trust:** correct answers never leave the server; each attempt keeps a snapshot of the quiz as the learner saw it, so editing a quiz never changes past results.
-- **Privacy by default:** a learner only sees their own records; the public certificate page shows name, course and date, never the email.
-- **Accessibility:** keyboard-only quiz and player, visible focus, labels on icon buttons, axe check in the e2e. <!-- FINAL: confirm after task 34 -->
-- **Low bandwidth and mobile:** progress reports are small and retried; the quiz becomes a full-screen sheet on mobile. <!-- FINAL: confirm after tasks 24–25 -->
-- **Scale for cohort peaks:** progress writes lock one row per learner and video; stats are plain SQL at read time, easy to cache later.
+- **Trust:** correct answers never leave the server (a test scans the quiz responses); each attempt keeps a snapshot of the quiz as the learner saw it, so editing a quiz never changes past results.
+- **Privacy by default:** a learner can't read or act on a course they are not enrolled in; the public certificate check returns name, course and date, never the email.
+- **Accessibility:** <!-- FINAL (tasks 24, 25, 34): keyboard-only quiz and player, visible focus, labels on icon buttons, axe check in the e2e. Write only what is built. -->
+- **Low bandwidth and mobile:** <!-- FINAL (tasks 24, 25): small progress reports retried when offline; quiz as a full-screen sheet on mobile. Write only what is built. -->
+- **Scale for cohort peaks:** a progress write locks only one row (one learner, one video); stats are plain SQL at read time, easy to cache later.
 
 ## Design notes
 
