@@ -35,6 +35,7 @@ import {
   FolderPlus,
   GripVertical,
   ListChecks,
+  ListPlus,
   Pencil,
   Plus,
   Trash2,
@@ -59,6 +60,8 @@ import {
   videoAnchor,
 } from './builder-logic';
 import { InlineTitle } from './InlineTitle';
+import { QuizDrawer } from './QuizDrawer';
+import { endQuizTaken, readyVideos } from './quiz-form';
 import { FileButton, ResendFile, UploadBar } from './UploadParts';
 import { uploadPercent, VIDEO_TYPE } from './upload-rules';
 import { useRefreshCourse, useReorder } from './use-course-tree';
@@ -92,12 +95,12 @@ const sortableStyle = (
 });
 
 // dnd-kit speaks English by default; the UI is French (R-NM-03).
-const instructions = {
+export const instructions = {
   draggable:
     'Pour déplacer, appuyez sur Espace, utilisez les flèches, puis Espace pour déposer. Échap annule.',
 };
 
-function announcements(name: (id: UniqueIdentifier) => string): Announcements {
+export function announcements(name: (id: UniqueIdentifier) => string): Announcements {
   return {
     onDragStart: ({ active }) => `${name(active.id)} saisi.`,
     onDragOver: ({ active, over }) =>
@@ -108,6 +111,8 @@ function announcements(name: (id: UniqueIdentifier) => string): Announcements {
 }
 
 type Removal = { kind: 'chapter' | 'video'; id: string; title: string };
+type QuizTarget = { chapterId: string; quizId: string | null; videoId: string | null };
+type OpenQuiz = (target: QuizTarget) => void;
 
 /** P-01: the whole course on one page; drag (mouse or keyboard) to reorder, even across chapters (A6). */
 export function BuilderTree({ course }: { course: AdminCourse }) {
@@ -119,6 +124,17 @@ export function BuilderTree({ course }: { course: AdminCourse }) {
   const [activeKind, setActiveKind] = useState<Kind | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
+  // A new key per opening gives the drawer a fresh draft.
+  const [quizEdit, setQuizEdit] = useState<QuizTarget & { open: boolean; key: number }>({
+    open: false,
+    key: 0,
+    chapterId: '',
+    quizId: null,
+    videoId: null,
+  });
+  const openQuiz: OpenQuiz = (target) =>
+    setQuizEdit(({ key }) => ({ ...target, open: true, key: key + 1 }));
+  const quizChapter = course.chapters.find(({ id }) => id === quizEdit.chapterId);
   const chapters = draft ?? course.chapters;
 
   const createChapter = useMutation(adminCreateChapterMutation());
@@ -258,6 +274,7 @@ export function BuilderTree({ course }: { course: AdminCourse }) {
     uploadBusy: videoUpload.busy,
     onAddVideo: addVideo,
     onResend: videoUpload.resend,
+    onQuiz: openQuiz,
   };
 
   return (
@@ -321,6 +338,17 @@ export function BuilderTree({ course }: { course: AdminCourse }) {
         onConfirm={confirmRemoval}
         onCancel={() => setRemoval(null)}
       />
+      {quizChapter && (
+        <QuizDrawer
+          key={quizEdit.key}
+          course={course}
+          chapter={quizChapter}
+          quiz={quizChapter.quizzes.find(({ id }) => id === quizEdit.quizId) ?? null}
+          videoId={quizEdit.videoId}
+          open={quizEdit.open}
+          onClose={() => setQuizEdit((current) => ({ ...current, open: false }))}
+        />
+      )}
     </>
   );
 }
@@ -335,6 +363,7 @@ type RowProps = {
   uploadBusy: boolean;
   onAddVideo: (chapterId: string, files: File[]) => void;
   onResend: (videoId: string, file: File) => void;
+  onQuiz: OpenQuiz;
 };
 
 function ChapterCard({
@@ -342,7 +371,8 @@ function ChapterCard({
   number,
   ...props
 }: RowProps & { chapter: AdminChapter; number: number }) {
-  const { activeKind, renaming, onRename, onSave, onRemove, uploadBusy, onAddVideo } = props;
+  const { activeKind, renaming, onRename, onSave, onRemove, uploadBusy, onAddVideo, onQuiz } =
+    props;
   const [dropping, setDropping] = useState(false);
   const {
     attributes,
@@ -450,7 +480,11 @@ function ChapterCard({
       <VideoList chapter={chapter} {...props} />
       {endQuiz && (
         <div className="px-2 pb-2">
-          <QuizRow quiz={endQuiz} className="border-t border-dashed border-slate-200 ps-11" />
+          <QuizRow
+            quiz={endQuiz}
+            className="border-t border-dashed border-slate-200 ps-11"
+            onEdit={() => onQuiz({ chapterId: chapter.id, quizId: endQuiz.id, videoId: null })}
+          />
         </div>
       )}
       <div className="flex flex-wrap gap-2 px-4 pt-1 pb-4">
@@ -463,6 +497,14 @@ function ChapterCard({
           <Upload aria-hidden="true" className="size-4.5" />
           Vidéos (glisser des MP4)
         </FileButton>
+        <Button
+          variant="secondary"
+          disabled={readyVideos(chapter).length === 0 && endQuizTaken(chapter, null)}
+          onClick={() => onQuiz({ chapterId: chapter.id, quizId: null, videoId: null })}
+        >
+          <Plus aria-hidden="true" className="size-4.5" />
+          Quiz
+        </Button>
       </div>
     </section>
   );
@@ -506,6 +548,7 @@ function VideoRow({
   onRemove,
   upload,
   onResend,
+  onQuiz,
 }: RowProps & { video: AdminVideo; quizzes: AdminQuiz[] }) {
   const {
     attributes,
@@ -586,6 +629,14 @@ function VideoRow({
           items={[
             { label: 'Renommer', icon: Pencil, onSelect: () => onRename(video.id) },
             {
+              // A8: the quiz needs the duration, known once the video is ready.
+              label: 'Ajouter un quiz',
+              icon: ListPlus,
+              disabled: video.status !== 'ready',
+              onSelect: () =>
+                onQuiz({ chapterId: video.chapterId, quizId: null, videoId: video.id }),
+            },
+            {
               label: 'Supprimer la vidéo…',
               icon: Trash2,
               danger: true,
@@ -596,18 +647,33 @@ function VideoRow({
         />{' '}
       </div>
       {quizzes.map((quiz) => (
-        <QuizRow key={quiz.id} quiz={quiz} className="ps-18" />
+        <QuizRow
+          key={quiz.id}
+          quiz={quiz}
+          className="ps-18"
+          onEdit={() => onQuiz({ chapterId: quiz.chapterId, quizId: quiz.id, videoId: null })}
+        />
       ))}
     </li>
   );
 }
 
-function QuizRow({ quiz, className }: { quiz: AdminQuiz; className: string }) {
+type QuizRowProps = { quiz: AdminQuiz; className: string; onEdit: () => void };
+
+function QuizRow({ quiz, className, onEdit }: QuizRowProps) {
   return (
     <div className={cx('flex min-h-11 flex-wrap items-center gap-x-2 py-1 pe-2', className)}>
       <ListChecks aria-hidden="true" className="size-4.5 shrink-0 text-indigo-600" />
       <span className="flex-1 basis-40 text-sm">{quizLine(quiz)}</span>
       <span className="text-[13px] text-slate-600">{quizMeta(quiz)}</span>
+      <button
+        type="button"
+        aria-label={`Modifier : ${quizLine(quiz)}`}
+        onClick={onEdit}
+        className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
+      >
+        Modifier
+      </button>
     </div>
   );
 }

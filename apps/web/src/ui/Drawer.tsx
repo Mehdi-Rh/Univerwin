@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
+import { cx } from './cx';
 import { useDialog } from './use-dialog';
 
 type Props = {
@@ -9,10 +10,12 @@ type Props = {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** 600 px instead of 448 px on desktop (board 11). */
+  wide?: boolean;
 };
 
 /** Side panel on the inline-end side; full screen on mobile. */
-export function Drawer({ open, title, onClose, children, footer }: Props) {
+export function Drawer({ open, title, onClose, children, footer, wide }: Props) {
   const ref = useDialog(open);
   const id = useId();
   return (
@@ -23,7 +26,10 @@ export function Drawer({ open, title, onClose, children, footer }: Props) {
         event.preventDefault();
         onClose();
       }}
-      className="ms-auto me-0 my-0 h-dvh max-h-none w-full max-w-none bg-white text-slate-900 shadow-pop backdrop:bg-slate-900/50 sm:max-w-md"
+      className={cx(
+        'ms-auto me-0 my-0 h-dvh max-h-none w-full max-w-none bg-white text-slate-900 shadow-pop backdrop:bg-slate-900/50',
+        wide ? 'sm:max-w-150' : 'sm:max-w-md',
+      )}
     >
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 py-2 ps-5 pe-2">
