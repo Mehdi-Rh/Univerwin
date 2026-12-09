@@ -1,3 +1,4 @@
+import { createServer } from 'node:net';
 import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
@@ -9,26 +10,44 @@ declare module 'vitest' {
     databaseUrl: string;
     valkeyUrl: string;
     storage: StorageConfig;
+    minioContainerId: string;
   }
 }
 
 const MINIO_USER = 'univerwin-test';
 const MINIO_PASSWORD = 'univerwin-test-secret';
 
-// The same MinIO build as compose.yaml, with an empty private bucket.
-async function startMinio(): Promise<{ config: StorageConfig; stop: () => Promise<unknown> }> {
-  const container: StartedTestContainer = await new GenericContainer(
-    'cgr.dev/chainguard/minio:latest',
-  )
-    .withCommand(['server', '/data'])
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer().listen(0, () => {
+      const address = server.address();
+      server.close(() =>
+        typeof address === 'object' && address
+          ? resolve(address.port)
+          : reject(new Error('no port')),
+      );
+    });
+  });
+}
+
+// The same MinIO build as compose.yaml, with an empty private bucket. It listens on the same port
+// inside and outside, so a container sharing its network (the media test's ffprobe) uses the same URLs.
+// Two host names reach it: 127.0.0.1 plays the internal endpoint, localhost the public one.
+async function startMinio(): Promise<{
+  config: StorageConfig;
+  container: StartedTestContainer;
+}> {
+  const port = await freePort();
+  const container = await new GenericContainer('cgr.dev/chainguard/minio:latest')
+    .withCommand(['server', '/data', '--address', `:${port}`])
     .withEnvironment({ MINIO_ROOT_USER: MINIO_USER, MINIO_ROOT_PASSWORD: MINIO_PASSWORD })
-    .withExposedPorts(9000)
-    .withWaitStrategy(Wait.forHttp('/minio/health/live', 9000))
+    .withExposedPorts({ container: port, host: port })
+    .withWaitStrategy(Wait.forHttp('/minio/health/live', port))
     .start();
-  const endpoint = `http://${container.getHost()}:${container.getMappedPort(9000)}`;
+  const endpoint = `http://127.0.0.1:${port}`;
   const config: StorageConfig = {
     internalEndpoint: endpoint,
-    publicEndpoint: endpoint,
+    publicEndpoint: `http://localhost:${port}`,
     region: 'us-east-1',
     bucket: 'univerwin-test',
     accessKey: MINIO_USER,
@@ -42,7 +61,7 @@ async function startMinio(): Promise<{ config: StorageConfig; stop: () => Promis
   });
   await s3.send(new CreateBucketCommand({ Bucket: config.bucket }));
   s3.destroy();
-  return { config, stop: () => container.stop() };
+  return { config, container };
 }
 
 // One Postgres, one Valkey and one MinIO per test run (R-TS-03); every test file creates its own data.
@@ -55,7 +74,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
   project.provide('databaseUrl', postgres.url);
   project.provide('valkeyUrl', `redis://${valkey.getHost()}:${valkey.getMappedPort(6379)}`);
   project.provide('storage', minio.config);
+  project.provide('minioContainerId', minio.container.getId());
   return async () => {
-    await Promise.all([postgres.stop(), valkey.stop(), minio.stop()]);
+    await Promise.all([postgres.stop(), valkey.stop(), minio.container.stop()]);
   };
 }
