@@ -6,7 +6,10 @@
     "./zod": {
       "types": "./dist/zod.gen.d.ts",
       "default": "./dist/zod.gen.js"
-    }
+    },
+    "./query": "./generated/ts/@tanstack/react-query.gen.ts",
+    "./types": "./generated/ts/types.gen.ts",
+    "./client": "./generated/ts/client.gen.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

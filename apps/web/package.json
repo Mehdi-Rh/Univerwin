@@ -10,8 +10,13 @@
     "test:screens": "playwright test --grep @local --pass-with-no-tests"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@tanstack/react-query": "^5.108.7",
+    "@univerwin/contracts": "workspace:*",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
