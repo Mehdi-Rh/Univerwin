@@ -1,9 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  zAdminCourse,
-  zAdminCreateCourseBody,
-  zAdminUpdateCourseBody,
-} from '@univerwin/contracts/zod';
+import type { zAdminCreateCourseBody, zAdminUpdateCourseBody } from '@univerwin/contracts/zod';
 import type { Selectable } from 'kysely';
 import type { z } from 'zod';
 import { Clock } from '../../shared/clock.js';
@@ -15,12 +11,11 @@ import { AppError, validationFailed } from '../../shared/errors/app-error.js';
 import {
   liveChapters,
   liveCourses,
-  liveOptions,
-  liveQuestions,
   liveQuizzes,
   liveVideos,
 } from '../../shared/live/live-content.js';
 import { Storage } from '../../shared/storage/storage.js';
+import { courseChapters, courseNotFound, type AdminCourse } from './content.queries.js';
 import {
   canArchive,
   canPublish,
@@ -29,16 +24,11 @@ import {
   type CourseStatus,
 } from './policies.js';
 
-export type AdminCourse = z.infer<typeof zAdminCourse>;
+export type { AdminCourse };
 export type CreateCourseInput = z.infer<typeof zAdminCreateCourseBody>;
 export type UpdateCourseInput = z.infer<typeof zAdminUpdateCourseBody>;
 
-type AdminChapter = AdminCourse['chapters'][number];
-type AdminQuiz = AdminChapter['quizzes'][number];
-type AdminVideo = AdminChapter['videos'][number];
 type CourseRow = Selectable<Courses>;
-
-const courseNotFound = () => new AppError('course_not_found', 404);
 
 @Injectable()
 export class CoursesService {
@@ -173,77 +163,7 @@ export class CoursesService {
       publishedAt: course.publishedAt?.toISOString() ?? null,
       createdAt: course.createdAt.toISOString(),
       updatedAt: course.updatedAt.toISOString(),
-      chapters: await this.chapters(course.id),
+      chapters: await courseChapters(this.db, course.id),
     };
-  }
-
-  // The builder tree in display order; options carry isCorrect (admin model only).
-  private async chapters(courseId: string): Promise<AdminChapter[]> {
-    const [chapters, videos, quizzes, questions, options] = await Promise.all([
-      liveChapters(this.db)
-        .select(['chapters.id', 'chapters.title'])
-        .where('chapters.courseId', '=', courseId)
-        .orderBy('chapters.position')
-        .execute(),
-      liveVideos(this.db)
-        .select([
-          'videos.id',
-          'videos.chapterId',
-          'videos.title',
-          'videos.status',
-          'videos.durationSeconds',
-          'videos.sizeBytes',
-          'videos.failureReason',
-        ])
-        .where('chapters.courseId', '=', courseId)
-        .orderBy('videos.position')
-        .execute(),
-      liveQuizzes(this.db)
-        .select([
-          'quizzes.id',
-          'quizzes.chapterId',
-          'quizzes.title',
-          'quizzes.placement',
-          'quizzes.videoId',
-          'quizzes.atSecond',
-          'quizzes.passScore',
-          'quizzes.required',
-        ])
-        .where('chapters.courseId', '=', courseId)
-        .orderBy('videos.position', (ob) => ob.asc().nullsLast())
-        .orderBy('quizzes.atSecond')
-        .execute(),
-      liveQuestions(this.db)
-        .select(['questions.id', 'questions.quizId', 'questions.prompt'])
-        .where('chapters.courseId', '=', courseId)
-        .orderBy('questions.position')
-        .execute(),
-      liveOptions(this.db)
-        .select(['options.id', 'options.questionId', 'options.label', 'options.isCorrect'])
-        .where('chapters.courseId', '=', courseId)
-        .orderBy('options.position')
-        .execute(),
-    ]);
-    const optionsOf = (questionId: string) =>
-      options
-        .filter((option) => option.questionId === questionId)
-        .map(({ id, label, isCorrect }) => ({ id, label, isCorrect }));
-    const questionsOf = (quizId: string) =>
-      questions
-        .filter((question) => question.quizId === quizId)
-        .map(({ id, prompt }) => ({ id, prompt, options: optionsOf(id) }));
-    return chapters.map((chapter) => ({
-      ...chapter,
-      videos: videos
-        .filter((video) => video.chapterId === chapter.id)
-        .map((video) => ({ ...video, status: video.status as AdminVideo['status'] })),
-      quizzes: quizzes
-        .filter((quiz) => quiz.chapterId === chapter.id)
-        .map((quiz) => ({
-          ...quiz,
-          placement: quiz.placement as AdminQuiz['placement'],
-          questions: questionsOf(quiz.id),
-        })),
-    }));
   }
 }

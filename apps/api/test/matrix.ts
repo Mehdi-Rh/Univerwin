@@ -83,4 +83,34 @@ export const matrix: MatrixRow[] = [
     request: async ({ agent, f }) =>
       agent.post(`/admin/v1/courses/${(await f.course()).id}/archive`),
   },
+  {
+    op: 'adminCreateChapter',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent.post(`/admin/v1/courses/${(await f.course()).id}/chapters`).send({ title: 'Intro' }),
+  },
+  {
+    op: 'adminReorderChapters',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { course, chapters } = await f.courseTree({ chapters: [{}, {}] });
+      return agent
+        .put(`/admin/v1/courses/${course.id}/chapter-order`)
+        .send({ chapterIds: chapters.map(({ id }) => id).reverse() });
+    },
+  },
+  {
+    op: 'adminUpdateChapter',
+    access: 'admin',
+    request: async ({ agent, f }) => {
+      const { chapters } = await f.courseTree();
+      return agent.patch(`/admin/v1/chapters/${chapters[0]?.id}`).send({ title: 'Renamed' });
+    },
+  },
+  {
+    op: 'adminDeleteChapter',
+    access: 'admin',
+    request: async ({ agent, f }) =>
+      agent.delete(`/admin/v1/chapters/${(await f.chapter((await f.course()).id)).id}`),
+  },
 ];

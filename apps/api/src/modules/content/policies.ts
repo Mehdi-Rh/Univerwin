@@ -38,3 +38,17 @@ export function coverKeyPrefix(courseId: string): string {
 export function isCoverKeyOf(courseId: string, key: string): boolean {
   return key.startsWith(coverKeyPrefix(courseId)) && !key.split('/').includes('..');
 }
+
+// 06b caps on the course tree, checked on create (limit_reached 409).
+export const MAX_CHAPTERS_PER_COURSE = 50;
+export const MAX_QUIZZES_PER_CHAPTER = 20;
+
+// A reorder must list every current id exactly once and nothing else (order_mismatch otherwise).
+export function isExactOrder(given: string[], current: string[]): boolean {
+  const givenSet = new Set(given);
+  return (
+    givenSet.size === given.length &&
+    given.length === current.length &&
+    current.every((id) => givenSet.has(id))
+  );
+}

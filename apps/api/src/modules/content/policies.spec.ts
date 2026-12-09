@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canArchive, canPublish, isCoverKeyOf, publishBlockers } from './policies.js';
+import { canArchive, canPublish, isCoverKeyOf, isExactOrder, publishBlockers } from './policies.js';
 
 const chapterId = '0193a000-0000-7000-8000-000000000001';
 const otherChapterId = '0193a000-0000-7000-8000-000000000002';
@@ -76,5 +76,20 @@ describe('cover key', () => {
     expect(isCoverKeyOf(courseId, `courses/${chapterId}/cover/abc.png`)).toBe(false);
     expect(isCoverKeyOf(courseId, `courses/${courseId}/cover/../../x/cover/a.png`)).toBe(false);
     expect(isCoverKeyOf(courseId, `videos/${courseId}.mp4`)).toBe(false);
+  });
+});
+
+describe('reorder (06b order_mismatch)', () => {
+  const [a, b, c] = ['a', 'b', 'c'];
+
+  it('accepts the same ids in any order', () => {
+    expect(isExactOrder([c, a, b], [a, b, c])).toBe(true);
+  });
+
+  it('refuses a missing, an extra or a repeated id', () => {
+    expect(isExactOrder([a, b], [a, b, c])).toBe(false);
+    expect(isExactOrder([a, b, c, 'd'], [a, b, c])).toBe(false);
+    expect(isExactOrder([a, b, b], [a, b, c])).toBe(false);
+    expect(isExactOrder([a, a], [a])).toBe(false);
   });
 });
