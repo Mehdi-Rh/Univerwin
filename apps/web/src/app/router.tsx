@@ -18,6 +18,7 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./admin-area')).AdminArea }),
         children: [],
       },
+      { path: '/login', lazy: () => import('../routes/login') },
       { path: '*', element: <NotFound /> },
     ],
   },
