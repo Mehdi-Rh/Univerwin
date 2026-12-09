@@ -25,6 +25,7 @@ export const routes: RouteObject[] = [
         children: [],
       },
       { path: '/login', lazy: () => import('../routes/login') },
+      { path: '/certificates/:code?', lazy: () => import('../routes/certificate') },
       { path: '*', element: <NotFound /> },
     ],
   },
