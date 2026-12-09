@@ -4,6 +4,7 @@ const exclude = ['**/node_modules/**', '**/dist/**', 'docs/**', 'apps/web/e2e/**
 
 export default defineConfig({
   test: {
+    reporters: ['dot'],
     projects: [
       {
         test: {

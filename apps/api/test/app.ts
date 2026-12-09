@@ -52,7 +52,7 @@ export async function createTestApp(
     .overrideProvider(STORAGE_CONFIG)
     .useValue(inject('storage'))
     .compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication({ logger: false });
   await app.init();
   // Closing the app destroys the pool (DbShutdown) and the Valkey client (ValkeyShutdown).
   return { app, server: app.getHttpServer() as Server, db, clock, close: () => app.close() };
