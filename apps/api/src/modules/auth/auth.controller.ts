@@ -1,8 +1,9 @@
 import type { ServerResponse } from 'node:http';
 import { Body, Controller, Get, HttpCode, Ip, Post, Res } from '@nestjs/common';
+import { zAuthLoginBody } from '@univerwin/contracts/zod';
 import { ZodPipe } from '../../shared/validation/zod.pipe.js';
 import { Permission, Public } from './access.decorators.js';
-import { loginBody, type LoginInput, type Me } from './auth.schemas.js';
+import type { LoginInput, Me } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import { clearedSessionCookie, sessionCookie } from './cookie.js';
 import { CurrentSession } from './current-session.js';
@@ -16,7 +17,7 @@ export class AuthController {
   @Post('v1/auth/login')
   @HttpCode(200)
   async login(
-    @Body(new ZodPipe(loginBody)) body: LoginInput,
+    @Body(new ZodPipe(zAuthLoginBody)) body: LoginInput,
     @Ip() ip: string,
     @Res({ passthrough: true }) res: ServerResponse,
   ): Promise<Me> {

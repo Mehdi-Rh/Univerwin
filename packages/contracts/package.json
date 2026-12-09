@@ -3,10 +3,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./zod": "./generated/ts/zod.gen.ts"
+    "./zod": {
+      "types": "./dist/zod.gen.d.ts",
+      "default": "./dist/zod.gen.js"
+    }
   },
   "scripts": {
-    "gen": "tsp compile src/main.tsp && openapi-ts",
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "pnpm build",
+    "gen": "tsp compile src/main.tsp && openapi-ts && pnpm build",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
@@ -20,5 +25,8 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "zod": "^4.6.7"
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }

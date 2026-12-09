@@ -1,7 +1,6 @@
 import { STATUS_CODES } from 'node:http';
 import { HttpException } from '@nestjs/common';
-import { AppError, validationFailed, type ProblemExtensions } from './app-error.js';
-import type { ErrorCode } from './error-codes.js';
+import { AppError, validationFailed, type ErrorCode, type ProblemExtensions } from './app-error.js';
 
 // Outside the contract enum: no contract route answers them, but the body must still carry a code.
 type KernelCode = 'route_not_found' | 'internal_error';

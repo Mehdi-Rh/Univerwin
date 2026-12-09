@@ -1,4 +1,7 @@
-import type { ErrorCode } from './error-codes.js';
+import type { zErrorCode } from '@univerwin/contracts/zod';
+import type { z } from 'zod';
+
+export type ErrorCode = z.infer<typeof zErrorCode>;
 
 export interface ValidationIssue {
   path: string;
