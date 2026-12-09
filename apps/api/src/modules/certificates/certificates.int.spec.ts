@@ -149,7 +149,11 @@ describe('certificates: issue job and public check', () => {
     const { learner, enrollment, certificate } = await issue();
     const res = await check(certificate.code);
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body as object).sort()).toEqual(['courseTitle', 'holderName', 'issuedAt']);
+    expect(Object.keys(res.body as object).sort()).toEqual([
+      'courseTitle',
+      'holderName',
+      'issuedAt',
+    ]);
     for (const secret of [learner.email, learner.id, enrollment.id, certificate.id]) {
       expect(res.text).not.toContain(secret);
     }

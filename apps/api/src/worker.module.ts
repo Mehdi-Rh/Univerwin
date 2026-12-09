@@ -9,6 +9,12 @@ import { SharedModule } from './shared/shared.module.js';
 // The worker process (R-ST-02): same code as the API, only the job processors.
 @Module({
   imports: [SharedModule],
-  providers: [ffprobeProvider, ProbeProcessor, ProbeWorker, CertificateProcessor, CertificateWorker],
+  providers: [
+    ffprobeProvider,
+    ProbeProcessor,
+    ProbeWorker,
+    CertificateProcessor,
+    CertificateWorker,
+  ],
 })
 export class WorkerModule {}
