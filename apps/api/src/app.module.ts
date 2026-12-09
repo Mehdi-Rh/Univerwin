@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AssessmentModule } from './modules/assessment/assessment.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CertificatesModule } from './modules/certificates/certificates.module.js';
 import { ContentModule } from './modules/content/content.module.js';
@@ -14,6 +15,7 @@ import { SharedModule } from './shared/shared.module.js';
     MediaModule,
     CertificatesModule,
     LearningModule,
+    AssessmentModule,
   ],
 })
 export class AppModule {}
