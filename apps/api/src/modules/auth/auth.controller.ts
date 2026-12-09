@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Ip, Post, Res } from '@nestjs/common';
 import { ZodPipe } from '../../shared/validation/zod.pipe.js';
 import { Permission, Public } from './access.decorators.js';
 import { loginBody, type LoginInput, type Me } from './auth.schemas.js';
@@ -17,9 +17,10 @@ export class AuthController {
   @HttpCode(200)
   async login(
     @Body(new ZodPipe(loginBody)) body: LoginInput,
+    @Ip() ip: string,
     @Res({ passthrough: true }) res: ServerResponse,
   ): Promise<Me> {
-    const { sessionId, me } = await this.auth.login(body);
+    const { sessionId, me } = await this.auth.login(body, ip);
     res.setHeader('Set-Cookie', sessionCookie(sessionId));
     return me;
   }

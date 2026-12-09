@@ -4,6 +4,7 @@ import type { Database } from '../../shared/db/db.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { toRole } from './abilities.js';
 import type { LoginInput, Me } from './auth.schemas.js';
+import { LoginLimiter } from './login-limiter.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { SessionStore } from './session.store.js';
 
@@ -15,9 +16,11 @@ export class AuthService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly sessions: SessionStore,
+    private readonly limiter: LoginLimiter,
   ) {}
 
-  async login(input: LoginInput): Promise<{ sessionId: string; me: Me }> {
+  async login(input: LoginInput, ip: string): Promise<{ sessionId: string; me: Me }> {
+    await this.limiter.assertAllowed(input.email, ip);
     const user = await this.users()
       .select('passwordHash')
       .where((eb) => eb(eb.fn('lower', ['email']), '=', input.email.toLowerCase()))
@@ -26,7 +29,11 @@ export class AuthService {
       input.password,
       user?.passwordHash ?? (await unknownUserHash),
     );
-    if (!user || !valid) throw new AppError('invalid_credentials', 401);
+    if (!user || !valid) {
+      await this.limiter.recordFailure(input.email, ip);
+      throw new AppError('invalid_credentials', 401);
+    }
+    await this.limiter.reset(input.email, ip);
     const me = { id: user.id, name: user.name, email: user.email, role: toRole(user.role) };
     return { sessionId: await this.sessions.create(me.id, me.role), me };
   }

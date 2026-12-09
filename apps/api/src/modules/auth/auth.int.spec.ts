@@ -106,6 +106,24 @@ describe('auth', () => {
     expect(wrong.headers['set-cookie']).toBeUndefined();
   });
 
+  it('the 6th fast attempt is refused with 429, even with the right password', async () => {
+    const someone = await factories(t.db).user();
+    for (let i = 0; i < 5; i++) {
+      expect((await login(someone.email, 'not the password')).status).toBe(401);
+    }
+    const sixth = await login(someone.email);
+    expect(sixth.status).toBe(429);
+    expectProblem(sixth, 'too_many_login_attempts');
+  });
+
+  it('a successful login resets the failure count', async () => {
+    const someone = await factories(t.db).user();
+    for (let i = 0; i < 4; i++) await login(someone.email, 'not the password');
+    expect((await login(someone.email)).status).toBe(200);
+    for (let i = 0; i < 4; i++) await login(someone.email, 'not the password');
+    expect((await login(someone.email)).status).toBe(200);
+  });
+
   it('a tampered cookie is anonymous', async () => {
     const res = await request(t.server)
       .get('/v1/me')
