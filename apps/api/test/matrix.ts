@@ -277,6 +277,12 @@ export const matrix: MatrixRow[] = [
     request: async ({ agent, f }) => agent.get(`/v1/courses/${(await f.courseTree()).course.id}`),
   },
   {
+    op: 'learnerEnroll',
+    access: 'learner',
+    request: async ({ agent, f }) =>
+      agent.post(`/v1/courses/${(await f.courseTree()).course.id}/enrollment`),
+  },
+  {
     op: 'publicGetCertificate',
     access: 'public',
     request: async ({ agent, f }) => {
