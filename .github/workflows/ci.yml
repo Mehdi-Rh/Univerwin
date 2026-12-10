@@ -23,5 +23,5 @@ jobs:
       # Manual run: the full suite, as before submission (task 36).
       - if: github.event_name == 'workflow_dispatch'
         run: pnpm verify && pnpm test:e2e
-      # Task 34 removes this step with the H.264 spike.
+      # H.264 spike (task 03): kept until Mehdi decides, the learner e2e also covers playback.
       - run: pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts
