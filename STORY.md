@@ -1,7 +1,5 @@
 # The story behind this project
 
-<!-- DRAFT (2026-12-09). Finalised in task 35: check every point against the finished app, fill the FINAL notes, keep it to one page. -->
-
 **In short:** Univerwin asked for an "Académie" module: admins build video courses with quizzes, learners follow them, and the platform makes sure progress is real. This page tells how I approached it and why it looks the way it does. Each point is short and links to the full detail.
 
 ## 1. The brief, and what I read in it
@@ -15,7 +13,6 @@ The brief is a full product in miniature: a course builder, a video player that 
 3. **Contract first.** The API is written in TypeSpec; the typed client, the TanStack Query hooks and the database types are generated, never hand-written ([Generated code](README.md#generated-code)).
 4. **Tests decided up front.** Every route is tested for anonymous, learner and admin callers from one table ([`matrix.ts`](apps/api/test/matrix.ts)); the high-risk rules are tagged `@critical` and run on every push ([Run the tests](README.md#run-the-tests)).
 5. **Small steps.** The work was split into small task specs, built one at a time, each one gated by lint, typecheck, convention checks and its tests, with one-line commits.
-<!-- FINAL: Mehdi to confirm how much to say about the agent-driven build (Claude Code, one task per session, checks after each task). -->
 
 ## 3. The key choices
 
@@ -35,11 +32,14 @@ The brief is a full product in miniature: a course builder, a video player that 
 
 ## 5. What I left out, on purpose
 
-To ship everything the brief requires on time, I cut what it does not require: the optional transactional outbox (jobs are queued after the commit and are safe to run twice), uploading several videos at once, some extra tooltips and confirmations in the course builder, and a CI run of the full test suite (CI runs the high-risk set; the full suite runs locally). <!-- FINAL: add anything else cut during the build. -->
+To ship everything the brief requires on time, I cut what it does not require: the optional transactional outbox (jobs are queued after the commit and are safe to run twice), uploading several videos at once, some extra tooltips and confirmations in the course builder, and a CI run of the full test suite (CI runs the high-risk set; the full suite runs locally). Also left out: sign-up, PDF certificates, video transcoding and real-time updates, which the brief puts out of scope ([Spec gaps and decisions](DECISIONS.md)).
 
 ## 6. What comes next
 
-<!-- FINAL (task 35): 3–4 short lines, e.g. the outbox, resumable uploads, a stats cache for large cohorts, PDF certificates. -->
+- Add the transactional outbox, so a job can never be lost between the commit and the queue ([DECISIONS.md](DECISIONS.md)).
+- Resumable and parallel video uploads for large files ([Edtech considerations](README.md#edtech-considerations)).
+- A stats cache for large cohorts: the queries are indexed and ready for it ([Statistics](DESIGN.md#statistics)).
+- PDF certificates and a certificate column in the learners list.
 
 ---
 

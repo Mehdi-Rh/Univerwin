@@ -50,7 +50,7 @@ pnpm test:e2e       # the Playwright journey: watch a video, answer the quiz, pr
 pnpm verify         # lint, typecheck, convention checks, generated files clean, all tests
 ```
 
-What is tested: every API route is called as anonymous, learner and admin (one table drives these tests: [`matrix.ts`](apps/api/test/matrix.ts)), plus its happy path and a validation error. The progression, scoring and certificate rules have unit tests. One end-to-end test walks the learner journey. <!-- FINAL (task 35): final test counts; confirm the e2e and the axe check exist (task 34). -->
+What is tested: every API route is called as anonymous, learner and admin (one table drives these tests: [`matrix.ts`](apps/api/test/matrix.ts)), plus its happy path and a validation error. The progression, scoring and certificate rules have unit tests. One end-to-end test walks the learner journey. The e2e also runs an accessibility check (axe) on the lesson page, the quiz and its feedback. Screen tests (`pnpm test:screens`) take screenshots of every screen; they are not part of CI.
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) runs on every push: lint, typecheck, convention checks, generated files, `pnpm test:critical` and the e2e. A manual run also runs the full suite.
 
@@ -88,8 +88,8 @@ pnpm gen   # TypeSpec → OpenAPI → typed client and TanStack Query hooks; mig
 | Jobs | BullMQ on Valkey 8 (video check with ffprobe, certificate issue); each job can safely run twice |
 | Data | Postgres 17 (UUIDv7 keys, CHECK constraints, soft delete), MinIO for video files (presigned upload and playback URLs) |
 | Contract | TypeSpec → OpenAPI → hey-api client and TanStack Query hooks |
-| Web | React 19, Vite 8, Tailwind 4, the generated TanStack Query hooks <!-- FINAL: confirm after tasks 19 to 32 (router, other libraries) --> |
-| Tests | Vitest 5 + Testcontainers + supertest; Playwright for the e2e <!-- FINAL: add axe after task 34 --> |
+| Web | React 19, Vite 8, React Router 8, Tailwind 4, the generated TanStack Query hooks, `@dnd-kit` for drag and drop (no UI library) |
+| Tests | Vitest 5 + Testcontainers + supertest; Playwright for the e2e, axe for accessibility |
 
 ## Spec gaps and decisions
 
@@ -99,10 +99,11 @@ The brief leaves a few points open. I filled each one with a documented decision
 
 - **Learning integrity:** progress is credited by the server, at most 2× real time, so seeking ahead or a fake request can't complete a video ([anti-skip rules](DESIGN.md#anti-skip-rules)).
 - **Trust:** correct answers never leave the server (a test scans the quiz responses); each attempt keeps a snapshot of the quiz as the learner saw it, so editing a quiz never changes past results.
-- **Privacy by default:** a learner can't read or act on a course they are not enrolled in; the public certificate check returns name, course and date, never the email.
-- **Accessibility:** <!-- FINAL (tasks 24, 25, 34): keyboard-only quiz and player, visible focus, labels on icon buttons, axe check in the e2e. Write only what is built. -->
-- **Low bandwidth and mobile:** <!-- FINAL (tasks 24, 25): small progress reports retried when offline; quiz as a full-screen sheet on mobile. Write only what is built. -->
-- **Scale for cohort peaks:** a progress write locks only one row (one learner, one video); stats are plain SQL at read time, easy to cache later.
+- **Privacy by default:** a learner can't read or act on a course they are not enrolled in; users hold only name, email, role and password hash, with no tracker or analytics script; video links are short-lived; the public certificate check returns name, course and date, never the email.
+- **Accessibility:** the player and the quiz work with the keyboard alone; focus moves into the quiz and comes back after it; the score is announced to screen readers; icon buttons have labels; animations stop when the system asks for less motion. An axe check runs in the e2e.
+- **Low bandwidth and mobile:** videos load only their metadata first (`preload="metadata"`, with a poster), cover images load lazily, progress reports are small and are queued and re-sent in order after a network drop, and the quiz is a full-screen sheet on mobile.
+- **Scale for cohort peaks:** a progress write locks only one row (one learner, one video); every stats query is backed by an index, and stats are plain SQL at read time, easy to cache later.
+- **Consistency:** scores, progress and certificates are written in database transactions (strict); statistics may be a little late. If the session store is down, requests are refused, never let through.
 
 ## Design notes
 
