@@ -1,25 +1,73 @@
-# Spec gaps and decisions
+# Decisions and assumptions
 
-The brief leaves some points open. Rather than block on them, I took a decision for each, chosen to stay faithful to the brief's intent. Each one is easy to change if you see it differently. The how and why of the rules are in [DESIGN.md](../../DESIGN.md).
+**In short:** the brief leaves some points open. Instead of waiting, I took a decision for each one, close to the brief's intent and easy to change. Each decision has an ID; the code cites the same ID. Full list with every alternative: [annex](../annex/decisions-and-assumptions-details.md).
 
-| Gap in the brief | Decision | Why |
+## The decisions that matter most
+
+**D-06 · Multi-answer scoring**
+- Decision: all-or-nothing per question; score = right questions / questions.
+- Reason: partial credit needs a weighting the brief does not give.
+- Alternative: partial credit per option.
+- Consequence: feedback per question is simply right or wrong.
+
+**A-30 · Credited watch time**
+- Decision: credit = min(position − already credited, 2 × server time since the last report).
+- Reason: the brief says the server never trusts the position.
+- Alternative: trust the browser, or store watched seconds as a bitmap.
+- Consequence: skipping ahead gains at most 2× real time. See [DESIGN.md](../../DESIGN.md#anti-skip-rules).
+
+**D-05 · Video order**
+- Decision: free navigation; anti-skip only inside a video; the chapter quiz opens after the chapter's last video.
+- Reason: the brief asks for anti-skip inside a video, not for locked order.
+- Alternative: lock videos in order.
+- Consequence: completion still needs every video.
+
+**D-04 · Archived course**
+- Decision: hidden from the catalogue, no new enrolment; enrolled learners can finish and get the certificate.
+- Reason: retire content without breaking promises to learners.
+- Alternative: cut enrolled learners off.
+- Consequence: draft stays the only state hidden from learners.
+
+**A-12 and A-13 · History is never rewritten**
+- Decision: each attempt keeps a snapshot (a frozen copy) of the quiz; deleting content hides it but keeps progress and attempts.
+- Reason: the brief protects history.
+- Alternative: re-score old attempts; delete in cascade.
+- Consequence: deleted items stop counting in progress; there is no restore screen.
+
+**D-07 · No transactional outbox**
+- Decision: the brief's bonus is not built. A job is queued just after the database commit.
+- Reason: it was the first item cut; jobs are idempotent (safe to run twice).
+- Alternative: build the outbox.
+- Consequence: a lost certificate job is queued again from "Mes formations".
+
+Details: [Learning rules](../annex/decisions-and-assumptions-details.md#learning-rules) · [Content and lifecycle](../annex/decisions-and-assumptions-details.md#content-and-lifecycle).
+
+## How the statistics are defined
+
+| ID | Statistic | Definition |
 |---|---|---|
-| "Active learners over 7 days" is not defined | Enrolled learners with a progress report or quiz attempt in the last 7 days (rolling) | These are the only learning signals recorded; logins would need extra tracking |
-| "Completion rate" denominator | Completed enrolments / all enrolments | Honest funnel number; "started only" would hide learners who never began |
-| "Average quiz score" | Mean over (learner, quiz) pairs of each learner's best score | The brief says the best score counts; retakes must not lower it |
-| What happens to an archived course | Hidden from the catalogue, no new enrolment; enrolled learners keep access and can get the certificate | Retire content without breaking promises to people mid-course |
-| Order of videos and chapters | Free navigation; anti-skip only inside a video; the chapter quiz opens after its last video | The brief asks for no locking; completion still needs every video |
-| Multi-answer scoring | All-or-nothing per question; score = correct questions / questions | Partial credit needs a weighting the brief doesn't give |
-| Transactional outbox (bonus) | Not built; jobs are queued after the commit and are safe to run twice, and a missing certificate is queued again when the learner opens "Mes formations" | It is the first cut; idempotent jobs already make retries safe |
-| Course lifecycle | draft → published → archived, and archived → published; never back to draft | Learners may already be enrolled |
-| Publishing with new content | A new video stays hidden and out of progress until it is `ready` | Protects learners without freezing the course |
-| Soft delete | Deleting hides the children; progress and attempts are kept | The brief protects history; deleted items stop counting in progress |
-| Editing a quiz later | Past attempts keep their snapshot and result; issued certificates are never revoked | A learner's result must not change after the fact |
-| Which answers learners see | Checkboxes only, no count of correct answers; after submit, right or wrong per question, never the correct option | The count or the key would leak the answer |
-| Upload limits | MP4 up to 500 MB; a `ready` video's file can't be replaced | Replacing a file would break credited progress and quiz seconds |
-| Upload progress vs "no hand-written fetch" | Upload bar uses XHR progress events in one upload hook | The rule covers API data; the upload goes straight to MinIO, and fetch can't report upload progress |
-| Playback speed | Speeds up to 2× only | The server credits at most 2× real time; faster would look like lost progress |
-| Seeking in a finished video | Free seeking once the video is validated (90 %) | Anti-skip only matters until validation; credit does not change |
-| Certificate format | One per learner and course; printable HTML page, no PDF; 12-character random code | Not guessable; the public page shows name, course and date only |
-| Where "Ma progression" lives | "Mes formations" is the learner home | One place shows progress and the next action |
-| Stats KPIs on the admin screen | Four KPIs derived from existing data (enrolled, chapters done, quiz pass rate, videos started) | The stats route has no certificate count; no new route was added |
+| D-01 | Active learners (7 days) | Enrolled learners with a progress report or quiz attempt in the last 7 days |
+| D-02 | Completion rate | Completed enrolments / all enrolments |
+| D-03 | Average quiz score | Mean of each learner's **best** score per quiz |
+| A-14 | Course progress % | (completed videos + passed required quizzes) / (videos + required quizzes); the same for learner and admin |
+
+Reasons and the other formulas: [Statistics definitions](../annex/decisions-and-assumptions-details.md#statistics-definitions).
+
+## Smaller product choices
+
+- Speeds up to 2× only, because the server credits at most 2× (P-07).
+- Free seeking once a video is validated at 90 % (P-13).
+- Certificates: one per learner and course, printable HTML page, 12-character random code (A-26).
+- The upload bar uses XHR (the browser's older request API), because `fetch` cannot show upload progress (P-02).
+
+More: [Product choices](../annex/decisions-and-assumptions-details.md#product-choices).
+
+## Assumptions and limits
+
+- Accounts come only from the seed; there is no sign-up or password reset.
+- The UI is in French; code, routes and the database are in English.
+- Data stays small, so statistics are plain SQL with no cache.
+- The demo runs without HTTPS.
+- The course stats screen shows 4 tiles built from the existing route; the learners list shows "Éligible" instead of "Délivré" for certificates.
+
+Details: [Assumptions](../annex/decisions-and-assumptions-details.md#assumptions).
