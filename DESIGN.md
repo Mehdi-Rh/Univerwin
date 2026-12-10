@@ -21,11 +21,13 @@ erDiagram
 
 Constraints a reviewer may look for:
 - **UUIDv7** primary keys everywhere; every foreign key has an index; status columns are `text` + `CHECK`, never Postgres enums.
-- **Soft delete** (`deleted_at`) on courses, chapters, videos and quizzes. Deleting hides the children; it never deletes progress or attempts. Deleted items simply stop counting in progress and eligibility.
+- **Soft delete** (`deleted_at`) on courses, chapters, videos, quizzes, questions and options. Deleting hides the children; it never deletes progress or attempts. Deleted items simply stop counting in progress and eligibility.
 - **Positions** are unique per parent among live rows only (partial unique indexes `WHERE deleted_at IS NULL`), so reorder and delete never clash.
 - **Quizzes:** at most one end-of-chapter quiz per chapter, and in-video quizzes at distinct seconds of a video (partial unique indexes). An in-video quiz's video must belong to the same chapter (composite foreign key `(video_id, chapter_id)`).
 - **Attempt history:** each `quiz_attempts` row stores a `snapshot` (jsonb) of the questions, options, correct flags and the learner's answers. Editing or deleting a question later never changes a past attempt.
 - **One enrolment** per (learner, course), **one certificate** per enrolment, certificate codes unique and checked as 12 base32 characters.
+
+All columns and constraints: [Tables in detail](docs/annex/design-details.md#tables).
 
 ## Anti-skip rules
 
@@ -39,6 +41,8 @@ The browser only reports its position; the server decides what counts ([`progres
 - **CP at the core, AP at the edges:** progress, attempts and certificates are strict (one transaction, one row lock); if the session store is down, requests are refused. Statistics and catalogues may be slightly stale.
 - **No outbox:** a job is queued after the commit; jobs are safe to run twice, and a certificate that is missing is queued again on read.
 
+Step by step, with an example: [Anti-skip in detail](docs/annex/design-details.md#anti-skip-rules).
+
 ## Statistics
 
 Computed by SQL at read time ([`stats/`](apps/api/src/modules/stats)), only from `video_progress` and `quiz_attempts`, counting only live, ready content. Shares are whole percents, rounded to the nearest, and empty when nobody counts yet.
@@ -51,3 +55,5 @@ Computed by SQL at read time ([`stats/`](apps/api/src/modules/stats)), only from
 - **Quiz pass rate** = learners who passed at least once / learners who attempted it.
 - **Most-missed question** = lowest share of correct answers over all attempts (from the snapshots); ties go to the first question.
 - **Drop-off per video** = each learner's furthest credited point / duration, in 10 % buckets, among learners who started the video.
+
+Rounding and edge cases: [Statistics in detail](docs/annex/design-details.md#statistics).
