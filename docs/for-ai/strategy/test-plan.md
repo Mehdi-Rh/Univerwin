@@ -23,7 +23,7 @@ Purpose: which test sets exist, how long they take, what each test file protects
 
 | Set | Command | What runs | Where it runs | Measured time |
 |---|---|---|---|---|
-| Full unit + integration | `pnpm test` | 74 Vitest files (46 unit, 28 integration) | Locally; CI manual run | 93 s and 103 s (two local runs, 2026-12-10, 1108 tests at that time) |
+| Full unit + integration | `pnpm test` | 74 Vitest files (46 unit, 28 integration) | Locally; CI manual run | 93–134 s (four local runs, 2026-12-10; 1112 tests in the last one) |
 | Critical | `pnpm test:critical` | Vitest tests with `@critical` in the title: 25 files, 256 tests | CI on every push | 27 s (local, 2026-12-10) |
 | End-to-end | `pnpm test:e2e` | Playwright `@critical`: E-02 only. Starts its own compose project `univerwin-e2e` (ports 18280, 19280, 19281) and removes it after | CI on every push | 1.5 min (local, 2026-12-10, inside `verify:ci`) |
 | H.264 spike | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | E-01 (no tag, so not in `test:e2e`) | CI, last step | 3 tests in 6.5 s (local, 2026-12-10) |

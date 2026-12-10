@@ -15,11 +15,11 @@ Purpose: read this first in a new session. Where the project stands, what change
 | Area | Status | Proof |
 |---|---|---|
 | Scope (FR, NFR) | All Must items built (tasks 01–35 done). Could item (outbox, task 37) cut | `docs/brainstorming/loop/REPORT.md`; [requirements](strategy/requirements.md#known-differences-between-requirements-and-the-build) |
-| Unit + integration tests | Green: 74 files, 1088 tests (last full run, 2026-12-10). The count grows by one per new doc file (docs test) | `pnpm verify` |
+| Unit + integration tests | Green: 74 files, 1112 tests, 134 s (last full run, 2026-12-10, commit `bfb3256`). The count grows with each new doc file (docs test) | `pnpm verify` |
 | CI pipeline | Green **locally**; never ran on GitHub | [CI](#ci) |
 | End-to-end | Green locally (E-02, 1.5 min) | [CI](#ci) |
 | Final manual audit (task 36) | **Not done**: no box ticked | `docs/brainstorming/loop/MANUAL-AUDIT.md` |
-| Docs | Being restructured in this session (brainstorming / for-ai / one-pagers / annex) | Commits below |
+| Docs | Restructured on 2026-12-10: brainstorming / for-ai / one-pagers / annex; all links checked | Commits below; `scripts/docs-links.spec.ts` |
 | Push | Local `main` is ahead of `origin/main`. Nothing pushed in this session | `git status -sb` |
 
 ## CI
@@ -43,7 +43,12 @@ Run on 2026-12-10 09:31–09:35 (CET), commit `2c21e30`, macOS, Node v24.5.0, Do
 | `3c1b4b1` | `scripts/docs-links.spec.ts` checks every human and AI doc; human docs may not link to `docs/brainstorming/`; one-pagers ≤ 800 words | Links must never break; reviewers must not land in working notes |
 | `3d264bd`, `2c21e30` | `docs/for-ai/strategy/` (requirements, decisions, architecture, test plan) | Clean, precise copies for agents, checked against the code |
 | `3d7f1c8` | `docs/for-ai/design/`, `ui-spec.md` | Design rules and a per-screen spec |
-| (this commit) | `ai-log.md`, this handoff, root `CLAUDE.md` | AI material from the template |
+| `3307b4e`, `0650421`, `854d511` | Measured CI times in the test plan; `ai-log.md`; this handoff; root `CLAUDE.md` | AI material from the template |
+| `6d8d736` | `STORY.md` and `DECISIONS.md` moved (git rename) to `docs/one-pagers/story.md` and `decisions-and-assumptions.md` | Only `README.md` and `DESIGN.md` are required at the root by the brief |
+| `db687e4` | Decisions one-pager rewritten as Decision / Reason / Alternative / Consequence; full list in the annex | Mehdi's format for decisions |
+| `1aef57c` | One-pagers: architecture, tests, production readiness, AI usage; annexes for every one-pager plus `setup-details.md` and `design-details.md` | Human docs written from these AI docs |
+| `abd680f` | README: "Read this first" table; setup, stack and layout moved to `docs/annex/setup-details.md`; seed accounts and edtech section unchanged; README ≤ 1000 words (test) | README is a one-pager |
+| `bfb3256` | `DESIGN.md`: annex links; soft delete list now includes questions and options (it was missing them) | Links to details; fix a small error found in the migrations |
 
 Decisions taken with Mehdi in this session: keep every old ID (code comments cite them); do not rename tests to add test IDs (IDs are per file in the test plan); raw loop logs stay out of git; only a root `CLAUDE.md` (no `spec.md`, `tasks.md`, `PROMPT.md`, `context.md`, `progress.md`, `blockers.md`: the project is built and those exist in `docs/brainstorming/`).
 
@@ -67,7 +72,8 @@ Decisions taken with Mehdi in this session: keep every old ID (code comments cit
 4. Review the build-loop decisions LD-01…LD-15 ([decisions](strategy/decisions.md#build-loop-decisions-ld-)).
 5. Decide whether to delete `docs/for-ai/design/screens/screens/` (88 old screenshot copies, no test writes there).
 6. Confirm the review of the screenshots against the mockup ([ui-spec](ui-spec.md)).
-7. Push when ready (nothing is pushed by agents).
+7. Confirm whether tasks 01–09 ran in interactive sessions or in the loop (the plan and the notes disagree; `ai-log.md` says TODO).
+8. Push when ready (nothing is pushed by agents).
 
 ## Quick commands
 

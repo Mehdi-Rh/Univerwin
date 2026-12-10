@@ -1,12 +1,12 @@
 # Tests
 
-**In short:** 74 Vitest files and 2 Playwright end-to-end tests protect the rules that are graded: anti-skip, scoring without leaking answers, roles, history and certificates. Every API route is tested for anonymous, learner and admin callers. Integration tests run on real Postgres, Valkey and MinIO. All tests pass locally. CI has never run on GitHub because of an account billing lock, so the same CI commands were run locally and passed.
+**In short:** 74 Vitest files and 2 Playwright end-to-end files protect the rules that are graded: anti-skip, scoring without leaking answers, roles, history and certificates. Every API route is tested for anonymous, learner and admin callers. Integration tests run on real Postgres, Valkey and MinIO. All tests pass locally. CI has never run on GitHub because of an account billing lock, so the same CI commands were run locally and passed.
 
 ## What runs, and when
 
 | Set | Command | What | Time (local, 2026-12-10) |
 |---|---|---|---|
-| Everything | `pnpm test` | 46 unit files + 28 integration files (1088 tests in the last full run) | 93–111 s |
+| Everything | `pnpm test` | 46 unit files + 28 integration files (1112 tests in the last full run) | 93–134 s |
 | High-risk only | `pnpm test:critical` | Tests tagged `@critical`: 25 files, 256 tests | 27 s |
 | End-to-end | `pnpm test:e2e` | One learner journey in a real browser | 1.5 min |
 | CI | `pnpm verify:ci` | Lint, types, convention checks, generated files, high-risk tests, end-to-end | 189 s |
