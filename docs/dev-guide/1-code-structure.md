@@ -1,7 +1,24 @@
 # Code structure: a simple guide
 
 This page shows where the code is and what each part does.
-Read it from top to bottom the first time.
+
+**How to use this page:**
+- On your first day, read only **parts 1, 2 and 7**. They take about 10 minutes.
+- The other parts are for later. Read one when you work on that part of the code.
+- Do not know a word? Look in **part 8** (word list).
+
+| Part | Subject |
+|---|---|
+| 1 | The project in 5 points |
+| 2 | The folders |
+| 3 | The contract (the list of API addresses) |
+| 4 | The API (server) |
+| 5 | The database |
+| 6 | The website |
+| 7 | Add a new feature, step by step |
+| 8 | Word list |
+
+To run the project, read [the second guide](2-run-and-edit.md).
 
 ## 1. The project in 5 points
 
@@ -112,7 +129,7 @@ The SQL is written with **Kysely**. Kysely lets you write SQL in TypeScript, and
 
 1. The browser sends `POST /v1/courses/123/enrollment`.
 2. `auth.guard.ts` checks the login cookie and the permission.
-3. `enrollments.controller.ts` gets the request:
+3. `enrollments.controller.ts` gets the request (short version of the code):
    ```ts
    @Permission('write', 'Learning')        // only learners can do this
    @Post('courses/:courseId/enrollment')
@@ -171,7 +188,7 @@ This code is used by all modules.
 | File | What it does |
 |---|---|
 | `factories.ts` | Makes test data quickly: `f.user()`, `f.course()`, `f.enrollment(...)` |
-| `matrix.ts` | A table with one row for each API address. It says who can call it: nobody logged in, a learner, or an admin. **Add a row for each new API address** |
+| `matrix.ts` | A table with one row for each API address. It says who can call it: nobody logged in, a learner, or an admin. **Add a row for each new API address.** A test fails if a row is missing |
 | `app.ts`, `db.ts`, `storage.ts` | Start a test API with a real database |
 
 ## 5. The database (`db/migrations/`)
@@ -272,11 +289,16 @@ Example: you add a new API address and a button on the website.
    - Write the work in the `*.service.ts`.
    - Put small rules in `policies.ts`.
    - New controller or new service? Add it to the `*.module.ts`.
-5. **Permission test.** Add one row in `apps/api/test/matrix.ts`.
+   - New module? Add it to `apps/api/src/app.module.ts`.
+5. **Permission test.**
+   - Add one row in `apps/api/test/matrix.ts`.
+   - In `apps/api/test/matrix.int.spec.ts`, the test counts the API addresses: `expect(ops).toHaveLength(41)`. Add 1 to this number for each new address (41 → 42).
+   - Every controller method must have `@Permission(...)` or `@Public()`. If it does not, a test fails.
 6. **Tests.** Write a unit test for the rules (`*.spec.ts`) and an integration test for the address (`*.int.spec.ts`).
 7. **Website.** Use the new hook in a page or a feature.
-8. **Check.** Run `pnpm verify`. All checks must pass.
-9. **Commit.** Write one line, for example: `feat(learning): add course rating`.
+8. **Try it.** Rebuild the API and look at the website. See [the second guide, part 4](2-run-and-edit.md#4-api-see-your-changes).
+9. **Check.** Run `pnpm verify`. All checks must pass.
+10. **Commit.** Write one line, for example: `feat(learning): add course rating`.
 
 ## 8. Word list
 
