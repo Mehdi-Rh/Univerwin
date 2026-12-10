@@ -77,5 +77,6 @@ Every API route is called as anonymous, learner and admin from one table ([`matr
 ## More
 
 - Full setup, environment variables, generated code and project layout: [setup details](docs/annex/setup-details.md).
+- Simple guides for developers: [code structure](docs/dev-guide/1-code-structure.md) and [run and edit](docs/dev-guide/2-run-and-edit.md).
 - Docs for AI agents (requirements, decisions, architecture, test plan, handoff): [`docs/for-ai/`](docs/for-ai/handoff.md).
 - Working notes from planning and the build are kept in `docs/brainstorming/`.
