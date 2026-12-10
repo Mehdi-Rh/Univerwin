@@ -26,6 +26,11 @@ export const routes: RouteObject[] = [
           { index: true, lazy: () => import('../routes/admin/home') },
           { path: 'courses/:id', lazy: () => import('../routes/admin/builder') },
           { path: 'courses/:id/stats', lazy: () => import('../routes/admin/stats') },
+          { path: 'courses/:id/learners', lazy: () => import('../routes/admin/learners') },
+          {
+            path: 'courses/:id/learners/:userId',
+            lazy: () => import('../routes/admin/learners-detail'),
+          },
         ],
       },
       { path: '/login', lazy: () => import('../routes/login') },
