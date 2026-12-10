@@ -1,0 +1,85 @@
+# Handoff
+
+Purpose: read this first in a new session. Where the project stands, what changed last, what is risky, what is left. Update it at the end of every session. Last update: 2026-12-10.
+
+## Read in this order
+
+1. This file.
+2. [`CLAUDE.md`](../../CLAUDE.md) (rules, folders, commands) and `CLAUDE.local.md` if it exists (private, not in git).
+3. [`strategy/requirements.md`](strategy/requirements.md) → [`strategy/decisions.md`](strategy/decisions.md) → [`strategy/architecture.md`](strategy/architecture.md) → [`strategy/test-plan.md`](strategy/test-plan.md).
+4. For UI work: [`design/README.md`](design/README.md) and [`ui-spec.md`](ui-spec.md).
+5. History and raw working notes: `docs/brainstorming/` (LOCKED planning docs, task specs, loop notes). Read, do not edit, unless Mehdi asks.
+
+## Status
+
+| Area | Status | Proof |
+|---|---|---|
+| Scope (FR, NFR) | All Must items built (tasks 01–35 done). Could item (outbox, task 37) cut | `docs/brainstorming/loop/REPORT.md`; [requirements](strategy/requirements.md#known-differences-between-requirements-and-the-build) |
+| Unit + integration tests | Green: 74 files, 1088 tests (last full run, 2026-12-10). The count grows by one per new doc file (docs test) | `pnpm verify` |
+| CI pipeline | Green **locally**; never ran on GitHub | [CI](#ci) |
+| End-to-end | Green locally (E-02, 1.5 min) | [CI](#ci) |
+| Final manual audit (task 36) | **Not done**: no box ticked | `docs/brainstorming/loop/MANUAL-AUDIT.md` |
+| Docs | Being restructured in this session (brainstorming / for-ai / one-pagers / annex) | Commits below |
+| Push | Local `main` is ahead of `origin/main`. Nothing pushed in this session | `git status -sb` |
+
+## CI
+
+GitHub Actions has one run (commit `8dd87ed`, 2026-12-10). It did not start: "The job was not started because your account is locked due to a billing issue." So the workflow `.github/workflows/ci.yml` has never run on GitHub. This is an account problem, not a code problem.
+
+Proof that the pipeline passes: the two CI commands were run locally, in the same order as the workflow.
+
+| Step (same as `ci.yml`) | Result | Time |
+|---|---|---|
+| `pnpm verify:ci` (lint, typecheck, convention checks, generated files clean, `test:critical`, `test:e2e`) | exit 0. Critical: 25 files, 256 tests passed. E2E: 1 passed | 189 s in total; e2e 1.5 min |
+| `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | exit 0, 3 passed | 6.5 s |
+
+Run on 2026-12-10 09:31–09:35 (CET), commit `2c21e30`, macOS, Node v24.5.0, Docker 28.5.1. Limits: the real CI runs on Ubuntu with Playwright's Chrome; H.264 playback on Linux is not proven yet. To repeat: `pnpm verify:ci && pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts`.
+
+## Changes in this session (2026-12-10) and why
+
+| Commit | Change | Why |
+|---|---|---|
+| `590e67d` | Working notes moved from `docs/` to `docs/brainstorming/`; screenshots to `docs/for-ai/design/screens/`; `docs/` now in git except raw loop logs; paths fixed in 14 screen tests, `scripts/verify-task.sh`, `CLAUDE.local.md` | Mehdi: keep brainstorming apart from informative docs, everything in git |
+| `3c1b4b1` | `scripts/docs-links.spec.ts` checks every human and AI doc; human docs may not link to `docs/brainstorming/`; one-pagers ≤ 800 words | Links must never break; reviewers must not land in working notes |
+| `3d264bd`, `2c21e30` | `docs/for-ai/strategy/` (requirements, decisions, architecture, test plan) | Clean, precise copies for agents, checked against the code |
+| `3d7f1c8` | `docs/for-ai/design/`, `ui-spec.md` | Design rules and a per-screen spec |
+| (this commit) | `ai-log.md`, this handoff, root `CLAUDE.md` | AI material from the template |
+
+Decisions taken with Mehdi in this session: keep every old ID (code comments cite them); do not rename tests to add test IDs (IDs are per file in the test plan); raw loop logs stay out of git; only a root `CLAUDE.md` (no `spec.md`, `tasks.md`, `PROMPT.md`, `context.md`, `progress.md`, `blockers.md`: the project is built and those exist in `docs/brainstorming/`).
+
+## Known risks
+
+| # | Risk | Impact | What to do |
+|---|---|---|---|
+| R1 | CI never ran on GitHub | A reviewer sees a red CI run | Fix the account billing, then re-run the workflow. Until then, point to [CI](#ci) |
+| R2 | Task 36 (fresh clone, manual checks) not done | `docker compose up` on a clean machine is not proven after the last changes | Follow `docs/brainstorming/loop/MANUAL-AUDIT.md`. Note: its line "`docs/` must not be in git" is out of date (Mehdi changed this on 2026-12-10) |
+| R3 | `verify:task` can end green after a red lint (LD-09) | Only affects the build loop | Add `\|\| exit 1` to line 8 of `scripts/verify-task.sh`, or use `pnpm verify` |
+| R4 | MinIO image `cgr.dev/chainguard/minio:latest` is not pinned | A new image could break the stack | Re-check on a fresh machine (R2) |
+| R5 | Valkey has no volume in compose | A restart logs everyone out | Fine for a demo; add a volume for production |
+| R6 | Repo is public and now holds `docs/brainstorming/` | Working notes are visible | Scanned for secrets, emails and local paths on 2026-12-10: none found (one local path replaced) |
+| R7 | A lost probe job leaves a video `processing` (no outbox, D-07) | Admin sees a stuck video | Calling `upload-complete` again re-enqueues it. Whether the UI does it: TODO: confirm |
+
+## Left for Mehdi
+
+1. Fix the GitHub account billing lock, then run CI on GitHub once (R1).
+2. Do the manual audit, task 36 (R2).
+3. Decide LD-14: remove the H.264 spike test (`apps/web/e2e/h264.spec.ts`) and its CI step, or keep it.
+4. Review the build-loop decisions LD-01…LD-15 ([decisions](strategy/decisions.md#build-loop-decisions-ld-)).
+5. Decide whether to delete `docs/for-ai/design/screens/screens/` (88 old screenshot copies, no test writes there).
+6. Confirm the review of the screenshots against the mockup ([ui-spec](ui-spec.md)).
+7. Push when ready (nothing is pushed by agents).
+
+## Quick commands
+
+```bash
+docker compose up --build          # whole stack + seed, http://localhost:8080
+pnpm install                       # Node 24, pnpm via corepack
+pnpm gen                           # TypeSpec → client and zod; migrations → Kysely types (needs Docker)
+pnpm verify                        # lint, typecheck, checks, generated files, all unit + integration tests
+pnpm verify:ci                     # what CI runs on every push (critical tests + e2e)
+pnpm test:critical                 # only @critical tests (about 27 s)
+pnpm test:e2e                      # the learner journey on its own compose project
+pnpm test:screens                  # screenshots into docs/for-ai/design/screens (local only)
+pnpm exec vitest run scripts/docs-links.spec.ts   # doc links and page length
+docker compose down -v             # fresh seed next time
+```
