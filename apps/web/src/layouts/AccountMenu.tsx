@@ -46,7 +46,7 @@ export function AccountMenu({ me }: { me: AuthMe }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Mon compte"
+        aria-label={`${nameInitials(me.name)}, Mon compte`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}

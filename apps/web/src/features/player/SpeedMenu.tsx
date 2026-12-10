@@ -87,7 +87,7 @@ export function SpeedMenu({
       <button
         ref={button}
         type="button"
-        aria-label="Vitesse"
+        aria-label={`Vitesse ${speedLabel(speed)}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

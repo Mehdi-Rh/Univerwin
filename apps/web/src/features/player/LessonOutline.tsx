@@ -34,7 +34,7 @@ function Row({ look, title, note, trailing, to, indent, current }: RowProps) {
         <span className={cx('block text-sm leading-5', current && 'font-semibold')}>{title}</span>
         {note && <span className="block text-xs leading-4 text-slate-600">{note}</span>}
       </span>
-      <span className="text-xs font-medium whitespace-nowrap text-slate-500 tabular-nums">
+      <span className="text-xs font-medium whitespace-nowrap text-slate-600 tabular-nums">
         {trailing}
       </span>
     </>
