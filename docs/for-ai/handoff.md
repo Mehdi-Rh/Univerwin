@@ -52,6 +52,7 @@ Run on 2026-12-10 09:31–09:35 (CET), commit `2c21e30`, macOS, Node v24.5.0, Do
 | `cf051f4` | Removed `docs/for-ai/design/screens/screens/` (88 old copies; each file also in the main folder; nothing referred to it) | Mehdi's OK |
 | `a13f371` | AI docs: the loop built tasks 01–35 (loop logs and `status.txt`) | Fact checked in the loop files |
 | `9a16efd` | `scripts/verify-task.sh` stops at the first failed static check; new test `scripts/verify-task.spec.ts` (U-47) fails on the old script | Fix LD-09 |
+| `docs(one-pagers): add user guide…` | New one-pager `docs/one-pagers/user-guide.md` (admin panel and learner journey, 743 words) and annex `docs/annex/user-guide-details.md`; row added to the README "Read this first" table. Written from `ui-spec.md`, `requirements.md`, `DESIGN.md` and the UI labels in `apps/web/src` | Mehdi asked for a how-to-use page with short annexes |
 
 Decisions taken with Mehdi in this session: keep every old ID (code comments cite them); do not rename tests to add test IDs (IDs are per file in the test plan); raw loop logs stay out of git; only a root `CLAUDE.md` (no `spec.md`, `tasks.md`, `PROMPT.md`, `context.md`, `progress.md`, `blockers.md`: the project is built and those exist in `docs/brainstorming/`).
 

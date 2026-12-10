@@ -13,6 +13,7 @@ Video courses with in-video and end-of-chapter quizzes, server-enforced progress
 | [Tests](docs/one-pagers/tests.md) | What is tested, how to run it, and the CI status |
 | [Production readiness](docs/one-pagers/production-readiness.md) | What is ready and what is missing before going live |
 | [AI usage](docs/one-pagers/ai-usage.md) | How Claude Code was used, and where I stepped in |
+| [User guide](docs/one-pagers/user-guide.md) | How to use the admin panel and how to follow a course |
 
 ## What it is
 
