@@ -5,6 +5,9 @@ import { liveQuizzes, liveVideos } from '../../shared/live/live-content.js';
 import { videoRefusal } from './policies.js';
 import type { QuizGate } from './progression.js';
 
+// File: database queries for one video, shared by the player (playback) and the progress reports.
+
+/** A video the learner can watch: its id, length, file name in storage, and the learner's enrolment id. */
 export interface LearnerVideo {
   id: string;
   durationSeconds: number;
@@ -12,7 +15,13 @@ export interface LearnerVideo {
   enrollmentId: string;
 }
 
-/** A live, ready video of a course this learner can see and is enrolled in; the enrolment comes from the video's own course. */
+/**
+ * A live, ready video of a course this learner can see and is enrolled in; the enrolment comes from the video's own course.
+ * Finds the video and checks the rules (see `videoRefusal` in policies.ts):
+ * - Error 404 'video_not_found': the video does not exist, is deleted, is not ready, or its course is hidden.
+ * - Error 403 'not_enrolled': the learner can see the course but is not enrolled.
+ * Does not change any data.
+ */
 export async function learnerVideo(
   db: Kysely<DB>,
   userId: string,
@@ -47,7 +56,11 @@ export async function learnerVideo(
   };
 }
 
-/** The video's live in-video quizzes by second; `submitted` = any attempt, a pass is not needed (FR-LRN-7). */
+/**
+ * The video's live in-video quizzes by second; `submitted` = any attempt, a pass is not needed (FR-LRN-7).
+ * Returns them sorted by second. Deleted quizzes are not returned.
+ * Does not check that the learner may see the video: call `learnerVideo` first.
+ */
 export function quizGates(
   db: Kysely<DB>,
   enrollmentId: string,

@@ -5,11 +5,18 @@ import { factories, type CourseTree, type Factories } from '../../../test/factor
 import { expectProblem } from '../../../test/problem.js';
 import { certificateJobId, CertificateQueue } from '../certificates/certificate.queue.js';
 
+// Tests enrolment (POST /v1/courses/:courseId/enrollment) and "my courses" (GET /v1/me/courses).
+// Integration test: it starts the real API with a real database, Valkey and MinIO (in Docker, see createTestApp).
+// It calls the API like a browser and checks the answer. Docker must be running.
+// "@critical" at the end of a test name: this test also runs in CI on every push (pnpm test:critical).
+
 describe('learner enrolment and my courses', () => {
   let t: TestApp;
   let f: Factories;
   let learner: LoggedIn;
 
+  // Before all tests: start a test API, make the test-data helper `f` (factories),
+  // and log in as a learner. After all tests: stop the test API.
   beforeAll(async () => {
     t = await createTestApp();
     f = factories(t.db);
@@ -18,8 +25,10 @@ describe('learner enrolment and my courses', () => {
 
   afterAll(() => t.close());
 
+  /** Calls the enrolment API (as the learner, or as another user with `agent`). */
   const enroll = (courseId: string, agent = learner.agent) =>
     agent.post(`/v1/courses/${courseId}/enrollment`);
+  /** Reads the enrolment rows of a user and a course straight from the database. */
   const enrollmentRows = (userId: string, courseId: string) =>
     t.db
       .selectFrom('enrollments')
@@ -27,6 +36,7 @@ describe('learner enrolment and my courses', () => {
       .where('userId', '=', userId)
       .where('courseId', '=', courseId)
       .execute();
+  /** Makes the learner finish a whole course: every video completed and every quiz passed. */
   const completeAll = async (enrollmentId: string, tree: CourseTree) => {
     for (const chapter of tree.chapters) {
       for (const video of chapter.videos) {

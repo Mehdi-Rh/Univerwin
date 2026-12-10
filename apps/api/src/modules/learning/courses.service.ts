@@ -10,8 +10,10 @@ import { buildChapters, EMPTY_CONTENT, summarize } from './courses.outline.js';
 import { loadContent, myEnrollments } from './courses.queries.js';
 import { isEnrolled, isVisible } from './policies.js';
 
+/** The course page data (the "outline"), as the contract describes it. */
 export type CourseOutline = z.infer<typeof zLearnerCourseOutline>;
 
+/** Builds the course page for a learner. */
 @Injectable()
 export class CoursesService {
   constructor(
@@ -20,6 +22,13 @@ export class CoursesService {
   ) {}
 
   // FR-LRN-2: the outline is visible before enrolling (A-21); progress fields need an enrolment.
+  /**
+   * Returns the course page: title, description, cover link, status, chapters with videos and quizzes,
+   * the progress %, the next step, and the certificate code (when there is one).
+   * A learner who is not enrolled still sees the chapters, but the progress fields are zeros.
+   * Error 'course_not_found' (404) when the learner cannot see the course (see `isVisible`).
+   * Does not enrol the learner and does not change any data.
+   */
   async get(userId: string, courseId: string): Promise<CourseOutline> {
     const course = await liveCourses(this.db)
       .select(['id', 'title', 'description', 'coverKey', 'status', 'deletedAt'])

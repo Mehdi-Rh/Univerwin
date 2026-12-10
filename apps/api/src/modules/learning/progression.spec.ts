@@ -8,12 +8,19 @@ import {
   type VideoRules,
 } from './progression.js';
 
+// Tests progression.ts: the anti-skip rules (applyReport) and the course progress % (courseProgress).
+// Unit test: it tests pure functions only. No database, no Docker. Fast.
+// "@critical" in a name: these tests also run in CI on every push (pnpm test:critical).
+
+// Test time helpers: t0 is a fixed start time; at(s) is t0 plus s seconds.
 const t0 = new Date('2026-12-09T10:00:00.000Z');
 const at = (seconds: number) => new Date(t0.getTime() + seconds * 1000);
+/** Makes the video rules: length (default 600 s = 10 min) and in-video quizzes. */
 const video = (durationSeconds = 600, quizGates: QuizGate[] = []): VideoRules => ({
   durationSeconds,
   quizGates,
 });
+/** Makes a saved progress state: nothing watched, last report at t0, seq 1. Change fields with `overrides`. */
 const state = (overrides: Partial<ProgressState> = {}): ProgressState => ({
   lastPosition: 0,
   creditedSeconds: 0,
@@ -210,6 +217,7 @@ describe('applyReport @critical', () => {
 });
 
 describe('courseProgress @critical', () => {
+  // Helpers: v() makes a ready video not completed; q() makes a required quiz not passed.
   const v = (overrides: Partial<{ deleted: boolean; ready: boolean; completed: boolean }> = {}) =>
     ({ kind: 'video', deleted: false, ready: true, completed: false, ...overrides }) as const;
   const q = (overrides: Partial<{ deleted: boolean; required: boolean; passed: boolean }> = {}) =>

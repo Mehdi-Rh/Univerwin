@@ -7,6 +7,11 @@ import {
   videoRefusal,
 } from './policies.js';
 
+// Tests policies.ts: who can see a course, enrol, and watch a video.
+// Unit test: it tests pure functions only. No database, no Docker. Fast.
+// No test here is tagged "@critical", so CI does not run this file on every push (only pnpm test does).
+
+// A fake enrolment row, and a helper to make a course with a status (and a delete date).
 const enrollment = { id: '0193f000-0000-7000-8000-000000000001' };
 const course = (status: string, deletedAt: Date | null = null) => ({ status, deletedAt });
 

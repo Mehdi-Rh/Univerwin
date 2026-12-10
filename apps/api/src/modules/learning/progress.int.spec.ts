@@ -5,12 +5,19 @@ import { factories, type Factories } from '../../../test/factories.js';
 import { expectProblem } from '../../../test/problem.js';
 import { certificateJobId, CertificateQueue } from '../certificates/certificate.queue.js';
 
+// Tests the progress reports: POST /v1/videos/:videoId/progress (progress.service.ts), with the anti-skip rules.
+// Integration test: it starts the real API with a real database, Valkey and MinIO (in Docker, see createTestApp).
+// It calls the API like a browser and checks the answer. Docker must be running.
+// "@critical" at the end of a test name: this test also runs in CI on every push (pnpm test:critical).
+
 describe('POST /v1/videos/{videoId}/progress', () => {
   let t: TestApp;
   let f: Factories;
   let learner: LoggedIn;
   let seq = 0;
 
+  // Before all tests: start a test API, make the test-data helper `f` (factories),
+  // and log in as a learner. After all tests: stop the test API.
   beforeAll(async () => {
     t = await createTestApp();
     f = factories(t.db);
@@ -19,9 +26,12 @@ describe('POST /v1/videos/{videoId}/progress', () => {
 
   afterAll(() => t.close());
 
+  /** Sends one progress report as the learner. `clientSeq` grows by 1 each time unless given. */
   const report = (videoId: string, position: number, clientSeq = ++seq) =>
     learner.agent.post(`/v1/videos/${videoId}/progress`).send({ position, clientSeq });
+  /** Moves the test clock forward by `s` seconds (no real waiting). */
   const seconds = (s: number) => t.clock.advance(s * 1000);
+  /** Reads the saved progress row of one enrolment and one video from the database. */
   const row = (enrollmentId: string, videoId: string) =>
     t.db
       .selectFrom('videoProgress')

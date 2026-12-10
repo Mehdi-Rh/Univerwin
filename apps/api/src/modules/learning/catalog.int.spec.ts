@@ -4,11 +4,18 @@ import { expectContract, leakedFields } from '../../../test/contract.js';
 import { factories, type Factories } from '../../../test/factories.js';
 import { expectProblem } from '../../../test/problem.js';
 
+// Tests the catalogue: GET /v1/courses (catalog.service.ts).
+// Integration test: it starts the real API with a real database, Valkey and MinIO (in Docker, see createTestApp).
+// It calls the API like a browser and checks the answer. Docker must be running.
+// "@critical" at the end of a test name: this test also runs in CI on every push (pnpm test:critical).
+
 describe('learner catalogue', () => {
   let t: TestApp;
   let f: Factories;
   let learner: LoggedIn;
 
+  // Before all tests: start a test API, make the test-data helper `f` (factories),
+  // and log in as a learner. After all tests: stop the test API.
   beforeAll(async () => {
     t = await createTestApp();
     f = factories(t.db);

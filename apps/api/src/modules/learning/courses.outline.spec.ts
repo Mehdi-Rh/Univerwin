@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { buildChapters, summarize, type CourseContent } from './courses.outline.js';
 
+// Tests courses.outline.ts: chapter order, locked quizzes, progress %, next step.
+// Unit test: it tests pure functions only. No database, no Docker. Fast.
+// No test here is tagged "@critical", so CI does not run this file on every push (only pnpm test does).
+
+// Fixed chapter ids for the test data.
 const ch1 = 'c1000000-0000-7000-8000-000000000001';
 const ch2 = 'c2000000-0000-7000-8000-000000000002';
 
+/** Makes a test video (60 s long). Options: completed, lastPosition. */
 const video = (id: string, o: { completed?: boolean; lastPosition?: number } = {}) => ({
   id,
   title: `Video ${id}`,
@@ -13,6 +19,10 @@ const video = (id: string, o: { completed?: boolean; lastPosition?: number } = {
   completed: o.completed ?? false,
 });
 
+/**
+ * Makes a test quiz (pass score 70). With `videoId` it is an in-video quiz, without it an end-of-chapter quiz.
+ * Options: atSecond, required (default true), passed.
+ */
 const quiz = (
   id: string,
   o: { videoId?: string; atSecond?: number; required?: boolean; passed?: boolean } = {},
@@ -29,6 +39,7 @@ const quiz = (
 });
 
 // Chapter 1: v1 (quizzes at 40 and 10), v2, end quiz; chapter 2: v3, optional end quiz, a quiz of a missing video.
+/** Makes the test course. `done`: ids of completed videos. `passed`: ids of passed quizzes. */
 const content = (
   o: { done?: string[]; passed?: string[]; lastPosition?: number } = {},
 ): CourseContent => {

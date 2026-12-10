@@ -18,14 +18,18 @@ import {
   type VideoRules,
 } from './progression.js';
 
+/** The report sent by the player: `position` (seconds) and `clientSeq` (a growing number). */
 export type ProgressBody = z.infer<typeof zLearnerProgressReport>;
+/** The answer: last position, seconds counted as watched, and completed (true/false). */
 export type ProgressAnswer = z.infer<typeof zLearnerProgressState>;
 
+/** The state before the report (null if this is the first one) and the result of the rules. */
 interface Saved {
   before: ProgressState | null;
   result: ReportResult;
 }
 
+/** Saves the video progress of a learner, using the anti-skip rules of progression.ts. */
 @Injectable()
 export class ProgressService {
   constructor(
@@ -35,6 +39,16 @@ export class ProgressService {
   ) {}
 
   // FR-PRG-1…6: the position only orders and caps; credit comes from server time (progression.ts).
+  /**
+   * Handles one progress report from the player:
+   * 1. Checks the learner can watch this video (404 or 403 if not), and that the position is not past the end (422).
+   * 2. In one database transaction: applies the rules, saves the new state,
+   *    and updates the enrolment's "last activity" date (not for an ignored report).
+   * 3. If the video just became completed, asks for a certificate check (a background task).
+   * 4. If the report went past an unanswered in-video quiz: error 409 'quiz_not_answered' with the quiz id.
+   *    The state is still saved, stopped at the quiz.
+   * The browser's position is never trusted for watched time: the server measures the time itself.
+   */
   async report(userId: string, videoId: string, report: ProgressBody): Promise<ProgressAnswer> {
     const video = await learnerVideo(this.db, userId, videoId);
     if (report.position > video.durationSeconds) {
@@ -78,6 +92,13 @@ export class ProgressService {
   }
 
   // A-29: no row = this report is the baseline. The row lock serialises concurrent reports (NFR-REL-1).
+  /**
+   * Reads the progress row (and locks it), applies the rules, and saves the result.
+   * The lock makes 2 reports at the same time wait for each other, so no watched time is counted twice.
+   * No row yet: creates it with the first report (0 seconds watched).
+   * An ignored report changes nothing in the database.
+   * Must run inside a transaction (`trx`).
+   */
   private async save(
     trx: Transaction<Tables>,
     enrollmentId: string,

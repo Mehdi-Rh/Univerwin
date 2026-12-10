@@ -9,10 +9,15 @@ import { PlaybackService, type Playback } from './playback.service.js';
 
 type PlaybackPath = z.infer<typeof zLearnerGetPlaybackPath>;
 
+/**
+ * The video player API: `GET /v1/videos/:videoId/playback`.
+ * Only receives the request, checks it, and calls PlaybackService. No rules here.
+ */
 @Controller('v1/videos')
 export class PlaybackController {
   constructor(private readonly playback: PlaybackService) {}
 
+  /** Returns what the player needs to play one video. Learners only. The video id must be a valid UUID. */
   @Permission('read', 'Learning')
   @Get(':videoId/playback')
   get(

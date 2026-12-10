@@ -6,11 +6,18 @@ import { factories, type Factories } from '../../../test/factories.js';
 import { expectProblem } from '../../../test/problem.js';
 import { putObject } from '../../../test/storage.js';
 
+// Tests the video player data: GET /v1/videos/:videoId/playback (playback.service.ts).
+// Integration test: it starts the real API with a real database, Valkey and MinIO (in Docker, see createTestApp).
+// It calls the API like a browser and checks the answer. Docker must be running.
+// "@critical" at the end of a test name: this test also runs in CI on every push (pnpm test:critical).
+
 describe('GET /v1/videos/{videoId}/playback', () => {
   let t: TestApp;
   let f: Factories;
   let learner: LoggedIn;
 
+  // Before all tests: start a test API, make the test-data helper `f` (factories),
+  // and log in as a learner. After all tests: stop the test API.
   beforeAll(async () => {
     t = await createTestApp();
     f = factories(t.db);
@@ -19,6 +26,7 @@ describe('GET /v1/videos/{videoId}/playback', () => {
 
   afterAll(() => t.close());
 
+  /** Calls the playback API as the learner. */
   const playback = (videoId: string) => learner.agent.get(`/v1/videos/${videoId}/playback`);
 
   // A published course with one video (quiz at 30 s), the learner enrolled.

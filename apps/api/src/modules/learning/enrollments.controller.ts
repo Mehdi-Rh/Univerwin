@@ -11,10 +11,15 @@ import { EnrollmentsService, type Enrollment, type MyCourse } from './enrollment
 
 type EnrollPath = z.infer<typeof zLearnerEnrollPath>;
 
+/**
+ * The enrolment API: enrol in a course, and list "my courses".
+ * Only receives the requests, checks them, and calls EnrollmentsService. No rules here.
+ */
 @Controller('v1')
 export class EnrollmentsController {
   constructor(private readonly enrollments: EnrollmentsService) {}
 
+  /** `POST /v1/courses/:courseId/enrollment`: enrols the learner. Learners only. Answers 200 (not 201), also when already enrolled. */
   @Permission('write', 'Learning')
   @Post('courses/:courseId/enrollment')
   @HttpCode(200)
@@ -25,6 +30,7 @@ export class EnrollmentsController {
     return this.enrollments.enroll(session.userId, path.courseId);
   }
 
+  /** `GET /v1/me/courses`: the learner's courses ("Mes formations"), one page at a time. Learners only. */
   @Permission('read', 'Learning')
   @Get('me/courses')
   listMine(

@@ -3,7 +3,17 @@ import type { DB } from '../../shared/db/types.js';
 import { liveChapters, liveQuizzes, liveVideos } from '../../shared/live/live-content.js';
 import type { CourseContent } from './courses.outline.js';
 
-/** Live content of each course with this learner's progress and best scores; three queries for any number of courses. */
+// File: the database queries that load a course's content for the learner pages.
+
+/**
+ * Live content of each course with this learner's progress and best scores; three queries for any number of courses.
+ * Loads: chapters (in order), ready videos (in order) with the learner's position and watched time,
+ * and quizzes with the learner's best score and "passed" (true if any attempt passed).
+ * "Live" = not deleted, and no parent (chapter, course, video) deleted.
+ * Videos that are not ready (still uploading or checking, or failed) are not loaded.
+ * Returns a map: course id → content. A course with no chapters gets an empty content.
+ * Does not change any data.
+ */
 export async function loadContent(
   db: Kysely<DB>,
   courseIds: string[],
@@ -94,7 +104,11 @@ export async function loadContent(
   return contents;
 }
 
-/** This learner's enrolment in each course, with its certificate code once issued. */
+/**
+ * This learner's enrolment in each course, with its certificate code once issued.
+ * Returns one row per enrolled course; a course where the learner is not enrolled has no row.
+ * certificateCode is null until the certificate is made.
+ */
 export async function myEnrollments(db: Kysely<DB>, userId: string, courseIds: string[]) {
   if (courseIds.length === 0) return [];
   return db
