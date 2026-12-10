@@ -94,6 +94,8 @@ Every task spec lists the rule IDs it touches under "Strict rules". Don't copy r
 | R-CD-02 | STRICT | Clear names, small functions; comments only for a why, one line | manual | CODE-1 |
 | R-CD-03 | STRICT | No secrets in the repo; `.env.example` only | `.env` in .gitignore + manual | SEC-5 |
 
+**R-CD-02 broken on purpose (Mehdi, 2026-12-10).** The code was written by the AI build loop. Mehdi must read and change it by hand, so every function, component, CSS token and file gets a short comment in simple English: what it does, what it does not do, and why when the reason is not clear. These comments can be longer than one line and can say "what", not only "why". Mehdi knows R-CD-02 comes from the brief (§10.10) and accepts that reviewers may see it as broken. Rule for new code: write the same kind of comment. The comments never change behaviour; generated files get none.
+
 ## Git (§10.11)
 | ID | Tag | Rule | Check | NFR |
 |---|---|---|---|---|
