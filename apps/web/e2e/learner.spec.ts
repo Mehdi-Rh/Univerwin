@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -42,11 +43,19 @@ async function tabTo(page: Page, target: Locator) {
   }).toPass({ timeout: 5000 });
 }
 
+/** R-ED-06: serious and critical axe violations inside the selector. */
+const seriousViolations = async (page: Page, selector: string) => {
+  const { violations } = await new AxeBuilder({ page }).include(selector).analyze();
+  return violations
+    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+    .map((violation) => violation.id);
+};
+
 const progress = (page: Page, percent: number) =>
   page.getByLabel(`Progression ${percent} %`, { exact: true });
 
 test(
-  'a learner enrols, watches to the quiz, answers it by keyboard, and progress is kept after reload',
+  'a learner enrols, watches to the quiz, answers it by keyboard, and progress is kept after reload (axe clean)',
   { tag: '@critical' },
   async ({ page }) => {
     test.setTimeout(120_000);
@@ -63,6 +72,7 @@ test(
       await page.getByRole('button', { name: "S'inscrire et commencer" }).click();
       await expect(page).toHaveURL(/\/courses\/[^/]+\/videos\/[^/]+/);
       await expect(progress(page, 0)).toBeVisible();
+      expect(await seriousViolations(page, 'body')).toEqual([]);
     });
 
     await test.step('play at 2× until the player stops at the quiz', async () => {
@@ -71,6 +81,7 @@ test(
       await page.getByRole('button', { name: 'Lecture' }).click();
       await expect(page.getByRole('dialog')).toBeVisible({ timeout: 30_000 });
       await expect(slider).toHaveAttribute('aria-valuenow', String(quizSecond));
+      expect(await seriousViolations(page, '[role="dialog"]')).toEqual([]);
     });
 
     await test.step('answer with Tab, Space and Enter; feedback; focus back on the player', async () => {
@@ -81,6 +92,7 @@ test(
       await tabTo(page, dialog.getByRole('button', { name: 'Valider' }));
       await page.keyboard.press('Enter');
       await expect(dialog.getByRole('heading', { name: 'Réussi · 100 %' })).toBeFocused();
+      expect(await seriousViolations(page, '[role="dialog"]')).toEqual([]);
       await tabTo(page, dialog.getByRole('button', { name: 'Continuer la vidéo' }));
       await page.keyboard.press('Enter');
       await expect(page.getByRole('dialog')).toHaveCount(0);
