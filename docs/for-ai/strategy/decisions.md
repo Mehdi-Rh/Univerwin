@@ -7,7 +7,7 @@ Purpose: every decision that shapes the build, with status, reason, rejected alt
 - **Statuses:** `LOCKED <date>` = decided with Mehdi, change only with his OK. `ACCEPTED <date>` = taken by the build loop on its own, inside the locked scope, logged for review. `OPEN` = still waiting for Mehdi.
 - **Rule:** a gap becomes a decision only after Mehdi and the agent clarify it together. Coding rules (R- IDs) are not decisions; they live in [`CONVENTIONS.md`](../../brainstorming/CONVENTIONS.md).
 - "Not recorded" means the source names no alternative. Do not invent one.
-- The reviewer-facing summary is [`DECISIONS.md`](../../../DECISIONS.md) at the repo root. It must be written from this file.
+- The reviewer-facing summary is [`decisions-and-assumptions.md`](../../one-pagers/decisions-and-assumptions.md) in the one-pagers. It must be written from this file.
 
 ## Open decisions
 

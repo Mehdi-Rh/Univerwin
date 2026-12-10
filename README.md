@@ -2,7 +2,7 @@
 
 Video courses with in-video and end-of-chapter quizzes, server-enforced progression (no skipping ahead), certificates and admin statistics.
 
-New here? Read **[STORY.md](STORY.md)** first: one page on why the project looks the way it does.
+New here? Read **[STORY.md](docs/one-pagers/story.md)** first: one page on why the project looks the way it does.
 
 ## Quick start
 
@@ -93,7 +93,7 @@ pnpm gen   # TypeSpec → OpenAPI → typed client and TanStack Query hooks; mig
 
 ## Spec gaps and decisions
 
-The brief leaves a few points open. I filled each one with a documented decision and its reason: see [DECISIONS.md](DECISIONS.md).
+The brief leaves a few points open. I filled each one with a documented decision and its reason: see [DECISIONS.md](docs/one-pagers/decisions-and-assumptions.md).
 
 ## Edtech considerations
 

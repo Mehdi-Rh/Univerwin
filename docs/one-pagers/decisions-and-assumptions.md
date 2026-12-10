@@ -1,6 +1,6 @@
 # Spec gaps and decisions
 
-The brief leaves some points open. Rather than block on them, I took a decision for each, chosen to stay faithful to the brief's intent. Each one is easy to change if you see it differently. The how and why of the rules are in [DESIGN.md](DESIGN.md).
+The brief leaves some points open. Rather than block on them, I took a decision for each, chosen to stay faithful to the brief's intent. Each one is easy to change if you see it differently. The how and why of the rules are in [DESIGN.md](../../DESIGN.md).
 
 | Gap in the brief | Decision | Why |
 |---|---|---|

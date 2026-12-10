@@ -18,11 +18,7 @@ const atRoot = (files: string[]) => files.filter((file) => existsSync(join(root,
 
 // Human docs: deliverables and one-pagers for reviewers. They never send readers to working notes.
 const onePagers = mdUnder('docs/one-pagers');
-const humanDocs = [
-  ...atRoot(['README.md', 'STORY.md', 'DESIGN.md', 'DECISIONS.md']),
-  ...onePagers,
-  ...mdUnder('docs/annex'),
-];
+const humanDocs = [...atRoot(['README.md', 'DESIGN.md']), ...onePagers, ...mdUnder('docs/annex')];
 // AI docs: for agents and future sessions. They may point into docs/brainstorming/.
 const aiDocs = [...atRoot(['CLAUDE.md']), ...mdUnder('docs/for-ai')];
 
@@ -82,9 +78,9 @@ describe('doc links', () => {
 });
 
 describe('deliverable docs fit one page', () => {
-  it('STORY.md has at most 800 words and covers each scope point', () => {
-    expect(words('STORY.md')).toBeLessThanOrEqual(800);
-    const story = read('STORY.md');
+  it('docs/one-pagers/story.md has at most 800 words and covers each scope point', () => {
+    expect(words('docs/one-pagers/story.md')).toBeLessThanOrEqual(800);
+    const story = read('docs/one-pagers/story.md');
     for (const topic of [
       'brief',
       'Requirements',
@@ -103,8 +99,8 @@ describe('deliverable docs fit one page', () => {
   it('DESIGN.md has at most 700 words', () => {
     expect(words('DESIGN.md')).toBeLessThanOrEqual(700);
   });
-  it('DECISIONS.md has at most 700 words', () => {
-    expect(words('DECISIONS.md')).toBeLessThanOrEqual(700);
+  it('docs/one-pagers/decisions-and-assumptions.md has at most 700 words', () => {
+    expect(words('docs/one-pagers/decisions-and-assumptions.md')).toBeLessThanOrEqual(700);
   });
   it.each(onePagers.length > 0 ? onePagers : ['(no one-pagers yet)'])(
     '%s has at most 800 words',
@@ -115,10 +111,7 @@ describe('deliverable docs fit one page', () => {
   );
   it('README has the edtech section and human docs have no leftover FINAL or TODO notes', () => {
     expect(read('README.md')).toContain('## Edtech considerations');
-    for (const file of [
-      ...atRoot(['README.md', 'STORY.md', 'DESIGN.md', 'DECISIONS.md']),
-      ...onePagers,
-    ]) {
+    for (const file of [...atRoot(['README.md', 'DESIGN.md']), ...onePagers]) {
       expect(read(file), file).not.toMatch(/<!--|TODO/);
     }
   });
