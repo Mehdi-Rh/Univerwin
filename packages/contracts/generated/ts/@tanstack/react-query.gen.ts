@@ -548,7 +548,7 @@ export const adminCompleteVideoUploadMutation = (options?: Partial<Options<Admin
 };
 
 /**
- * Re-upload, only after `failed`.
+ * Re-upload, only after `failed` or an interrupted upload (`uploading`); never for `processing` or `ready`.
  */
 export const adminCreateVideoUploadMutation = (options?: Partial<Options<AdminCreateVideoUploadData>>): UseMutationOptions<AdminCreateVideoUploadResponse, AdminCreateVideoUploadError, Options<AdminCreateVideoUploadData>> => {
     const mutationOptions: UseMutationOptions<AdminCreateVideoUploadResponse, AdminCreateVideoUploadError, Options<AdminCreateVideoUploadData>> = {

@@ -75,7 +75,8 @@ export class MediaService {
     return { video: toAdminVideo(video), ...(await this.uploadTarget(key, VIDEO_CONTENT_TYPE)) };
   }
 
-  // A-10: only a `failed` video takes a new file; a ready one would break credited progress.
+  // A-10: a `failed` video, or one whose upload stopped (`uploading`), takes a new file. A ready one
+  // would break credited progress; a processing one is being read by the probe job.
   async replaceVideoUpload(videoId: string): Promise<UploadTarget> {
     const key = videoKey(videoId, newId());
     const updated = await this.db
@@ -88,7 +89,7 @@ export class MediaService {
         failureReason: null,
       })
       .where('id', '=', videoId)
-      .where('status', '=', 'failed')
+      .where('status', 'in', ['failed', 'uploading'])
       .where('id', 'in', liveVideos(this.db).select('videos.id'))
       .executeTakeFirst();
     if (updated.numUpdatedRows === 0n) {

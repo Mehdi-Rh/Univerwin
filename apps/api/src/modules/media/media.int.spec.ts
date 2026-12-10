@@ -215,6 +215,31 @@ describe('media uploads and probe job', () => {
       expect((await row(videoId)).status).toBe('ready');
     });
 
+    it('gives an interrupted upload a new key, so "Renvoyer le fichier" works', async () => {
+      const created = await createVideo();
+      const firstKey = (await row(created.video.id)).storageKey;
+      const res = await admin.post(`/admin/v1/videos/${created.video.id}/upload-url`);
+      const target = expectContract(res, 'adminCreateVideoUpload');
+      const video = await row(created.video.id);
+      expect(video.status).toBe('uploading');
+      expect(video.storageKey).not.toBe(firstKey);
+      expect((await put(target.uploadUrl, clip)).status).toBe(200);
+      expectContract(await complete(created.video.id), 'adminCompleteVideoUpload');
+      await processor.run(created.video.id);
+      expect((await row(created.video.id)).status).toBe('ready');
+    });
+
+    it('answers video_not_replaceable for a processing video', async () => {
+      const created = await createVideo();
+      expect((await put(created.uploadUrl, clip)).status).toBe(200);
+      expectContract(await complete(created.video.id), 'adminCompleteVideoUpload');
+      expect((await row(created.video.id)).status).toBe('processing');
+      expectProblem(
+        await admin.post(`/admin/v1/videos/${created.video.id}/upload-url`),
+        'video_not_replaceable',
+      );
+    });
+
     it('answers video_not_found for an unknown video', async () => {
       expectProblem(
         await admin.post(`/admin/v1/videos/${missingId}/upload-url`),

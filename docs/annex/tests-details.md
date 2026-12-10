@@ -76,6 +76,5 @@ Axe (an accessibility checker) must find no serious or critical issue. The test 
 | Not proven on Linux | Only run on macOS so far | First GitHub run |
 | Screens not in CI | Screenshots are for review, not assertions | Keep local |
 | 4 screen tests fail while the Docker app runs | Some API calls are not faked and reach the real app on port 8080, which answers 401 | Stop the Docker app before `pnpm test:screens`; fake the missing calls |
-| "Renvoyer le fichier" on an interrupted upload | The screen test checks only that the button is shown; the real server refuses the new file (409) | Decide the fix (accept `uploading` on the server, or hide the button), then test the click against the API |
 | No automatic image comparison | Not in scope | Review by eye |
 | H.264 check still in CI | Waiting for a decision | Remove or keep |

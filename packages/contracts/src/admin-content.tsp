@@ -292,7 +292,7 @@ op updateVideo(
 @extension("x-problem-codes", #["unauthenticated", "forbidden", "video_not_found", "validation_failed", "service_unavailable"])
 op deleteVideo(@path videoId: Uuid): NoContentResponse | SessionErrors | NotFound | Unprocessable;
 
-/** Re-upload, only after `failed`. */
+/** Re-upload, only after `failed` or an interrupted upload (`uploading`); never for `processing` or `ready`. */
 @route("/admin/v1/videos/{videoId}/upload-url")
 @post
 @extension("x-problem-codes", #["unauthenticated", "forbidden", "video_not_found", "validation_failed", "video_not_replaceable", "service_unavailable"])

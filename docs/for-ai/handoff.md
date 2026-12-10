@@ -66,7 +66,7 @@ Decisions taken with Mehdi in this session: keep every old ID (code comments cit
 | R5 | Valkey has no volume in compose | A restart logs everyone out | Fine for a demo; add a volume for production |
 | R6 | Repo is public and now holds `docs/brainstorming/` | Working notes are visible | Scanned for secrets, emails and local paths on 2026-12-10: none found (one local path replaced) |
 | R7 | A lost probe job leaves a video `processing` (no outbox, D-07) | Admin sees a video stuck on "En traitement" | The builder does not retry (checked 2026-12-10). Today: delete the video and add it again. A fix would be a small retry action; needs Mehdi's OK (scope) |
-| R8 | An interrupted upload (`uploading`) shows "Renvoyer le fichier", but the server only takes a new file for a `failed` video (A-10) | The click fails with 409 `video_not_replaceable`, and the toast says "Vidéo déjà prête", which is wrong for this case. Proven 2026-12-10 with a throwaway integration test | Decide: let `upload-url` accept `uploading` too, or hide the button for `uploading`. Today: delete the video and add it again |
+| R8 | Fixed 2026-12-10: "Renvoyer le fichier" on an interrupted upload (`uploading`) was refused by the server (409). `upload-url` now accepts `failed` and `uploading`; `processing` and `ready` are still refused. Tests in `media.int.spec.ts` (the new one fails on the old server) | – | – |
 | R9 | 4 screen tests fail while the Docker app runs on port 8080 (calls the test does not fake reach the real API) | `pnpm test:screens` is red unless the Docker app is stopped | Stop the Docker app first; fix the tests with Mehdi's OK ([test plan](strategy/test-plan.md)) |
 
 ## Left for Mehdi
@@ -76,7 +76,7 @@ Decisions taken with Mehdi in this session: keep every old ID (code comments cit
 3. Decide LD-14: remove the H.264 spike test (`apps/web/e2e/h264.spec.ts`) and its CI step, or keep it. Advice: keep it. It plays both seed clips; the e2e plays only one.
 4. Review the build-loop decisions LD-01…LD-15 ([decisions](strategy/decisions.md#build-loop-decisions-ld-)).
 5. Confirm the review of the screenshots against the mockup ([ui-spec](ui-spec.md)).
-6. Decide R8 (resend of an interrupted upload) and R9 (screen tests and the running Docker app). R7 needs a decision only if a retry action is wanted.
+6. Decide R9 (screen tests and the running Docker app). R7 needs a decision only if a retry action is wanted.
 7. Push when ready (nothing is pushed by agents).
 
 ## Quick commands

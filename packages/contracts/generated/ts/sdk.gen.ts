@@ -200,7 +200,7 @@ export const adminGetVideoPreview = <ThrowOnError extends boolean = false>(optio
 export const adminCompleteVideoUpload = <ThrowOnError extends boolean = false>(options: Options<AdminCompleteVideoUploadData, ThrowOnError>): RequestResult<AdminCompleteVideoUploadResponses, AdminCompleteVideoUploadErrors, ThrowOnError> => (options.client ?? client).post<AdminCompleteVideoUploadResponses, AdminCompleteVideoUploadErrors, ThrowOnError>({ url: '/admin/v1/videos/{videoId}/upload-complete', ...options });
 
 /**
- * Re-upload, only after `failed`.
+ * Re-upload, only after `failed` or an interrupted upload (`uploading`); never for `processing` or `ready`.
  */
 export const adminCreateVideoUpload = <ThrowOnError extends boolean = false>(options: Options<AdminCreateVideoUploadData, ThrowOnError>): RequestResult<AdminCreateVideoUploadResponses, AdminCreateVideoUploadErrors, ThrowOnError> => (options.client ?? client).post<AdminCreateVideoUploadResponses, AdminCreateVideoUploadErrors, ThrowOnError>({ url: '/admin/v1/videos/{videoId}/upload-url', ...options });
 
