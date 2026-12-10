@@ -27,7 +27,7 @@ Purpose: which test sets exist, how long they take, what each test file protects
 | Critical | `pnpm test:critical` | Vitest tests with `@critical` in the title: 25 files, 256 tests | CI on every push | 27 s (local, 2026-12-10) |
 | End-to-end | `pnpm test:e2e` | Playwright `@critical`: E-02 only. Starts its own compose project `univerwin-e2e` (ports 18280, 19280, 19281) and removes it after | CI on every push | 1.5 min (local, 2026-12-10, inside `verify:ci`) |
 | H.264 spike | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | E-01 (no tag, so not in `test:e2e`) | CI, last step | 3 tests in 6.5 s (local, 2026-12-10) |
-| Screens | `pnpm test:screens` | Playwright `@local`: S-01…S-14. Screenshots into `docs/for-ai/design/screens/` plus some screen checks | Locally only, never in CI | TODO: confirm |
+| Screens | `pnpm test:screens` | Playwright `@local`: S-01…S-14. Screenshots into `docs/for-ai/design/screens/` plus some screen checks | Locally only, never in CI | 202 s, 145 tests (2026-12-10), with nothing answering on port 8080; see "Known weakness (screens)" |
 | Full check | `pnpm verify` | lint, typecheck, convention checks (`pnpm check`), generated files clean (`pnpm check:gen`), `pnpm test` | Locally before a commit | TODO: confirm (not timed alone; the tests inside it take the "Full" time above) |
 | CI check | `pnpm verify:ci` | lint, typecheck, checks, generated files, `test:critical`, `test:e2e` | CI on every push (`.github/workflows/ci.yml`) | 189 s locally (2026-12-10, exit 0). Never run on GitHub (see below) |
 | Scoped check | `pnpm verify:task` | Static checks once, then the changed files' tests; full suite when shared code changed (`scripts/verify-task.sh`) | Build loop, per task | Varies |
@@ -35,6 +35,8 @@ Purpose: which test sets exist, how long they take, what each test file protects
 **CI status (2026-12-10).** GitHub Actions has one run (commit `8dd87ed`) and it did not start: "the account is locked due to a billing issue". So no test has ever run on GitHub. The same commands were run locally on 2026-12-10 (commit `2c21e30`, macOS, Node 24.5, Docker 28.5): `pnpm verify:ci` exit 0 in 189 s, then the H.264 test, 3 passed. Not yet proven on a Linux runner.
 
 **Fixed weakness (LD-09).** `scripts/verify-task.sh` used to chain the static checks with `&&` under `set -e`, so a failed lint did not stop it. Fixed on 2026-12-10 (commit `9a16efd`): one command per line. `scripts/verify-task.spec.ts` runs the script with a fake `pnpm` and checks that each failed static check stops it before any test.
+
+**Known weakness (screens).** Some screen tests do not fake every API call. The Vite dev server forwards the others to http://localhost:8080. When the Docker app runs there, it answers 401 and the page goes to the login screen, so 4 tests fail: 3 in `foundations.spec.ts` (`/v1/me/courses` is not faked) and the quiz-marker test in `lesson.spec.ts` (`/v1/quizzes/q3` is not faked). With nothing on port 8080 all 145 pass (checked 2026-12-10 by pointing the proxy of copies of the 14 files to a closed port). Until fixed: stop the Docker app before `pnpm test:screens`. Fix (not done, needs Mehdi's OK): fake the missing calls, or block every call the test does not fake.
 
 ## Critical areas
 

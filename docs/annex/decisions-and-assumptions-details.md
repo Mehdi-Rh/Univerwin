@@ -50,7 +50,7 @@ Annex of the [decisions and assumptions one-pager](../one-pagers/decisions-and-a
 | P-14 | "Mes formations" is the learner home (the brief's "Ma progression") | One place shows progress and the next action | A separate dashboard | – |
 | P-02 | The upload bar uses XHR (the browser's older request API) in one upload hook | `fetch` cannot report upload progress; the upload goes to MinIO, not our API | `fetch` without progress | A lint rule bans XHR everywhere else |
 | LD-13 | Course stats tiles: enrolled, chapters done, quiz pass rate, videos started | The stats route has no certificate count; no new route was added | Change the contract late | Learners list shows "Éligible", not "Délivré", for certificates |
-| D-07 | **No transactional outbox** (the brief's bonus) | First item cut; idempotent jobs already make retries safe | Build the outbox | A lost certificate job is queued again from "Mes formations"; a lost video check can be restarted by calling `upload-complete` again |
+| D-07 | **No transactional outbox** (the brief's bonus) | First item cut; idempotent jobs already make retries safe | Build the outbox | A lost certificate job is queued again from "Mes formations"; a lost video check is not retried by the builder: the admin deletes the video and adds it again |
 
 ## Assumptions
 

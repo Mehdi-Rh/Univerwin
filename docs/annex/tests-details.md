@@ -12,7 +12,7 @@ Annex of the [tests one-pager](../one-pagers/tests.md). The full list of test fi
 | High-risk | `pnpm test:critical` | Vitest tests whose title ends with `@critical` | CI on every push | 27 s (local) |
 | End-to-end | `pnpm test:e2e` | Playwright tests tagged `@critical` (one journey) | CI on every push | 1.5 min (local) |
 | H.264 check | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | Checks the seed videos play in Chrome | CI, last step | 6.5 s, 3 tests (local) |
-| Screens | `pnpm test:screens` | 14 Playwright files: screenshots at 1280 and 375 px plus screen checks | Locally only | Not timed |
+| Screens | `pnpm test:screens` | 14 Playwright files: screenshots at 1280 and 375 px plus screen checks | Locally only | 202 s, 145 tests (2026-12-10), with the Docker app stopped |
 | Full check | `pnpm verify` | Lint, types, convention checks, generated files, `pnpm test` | Locally | Not timed alone |
 | CI check | `pnpm verify:ci` | Lint, types, checks, generated files, high-risk, end-to-end | CI on every push | 189 s (local) |
 
@@ -75,5 +75,7 @@ Axe (an accessibility checker) must find no serious or critical issue. The test 
 | CI never ran on GitHub | Account billing lock | Fix the account, run the workflow |
 | Not proven on Linux | Only run on macOS so far | First GitHub run |
 | Screens not in CI | Screenshots are for review, not assertions | Keep local |
+| 4 screen tests fail while the Docker app runs | Some API calls are not faked and reach the real app on port 8080, which answers 401 | Stop the Docker app before `pnpm test:screens`; fake the missing calls |
+| "Renvoyer le fichier" on an interrupted upload | The screen test checks only that the button is shown; the real server refuses the new file (409) | Decide the fix (accept `uploading` on the server, or hide the button), then test the click against the API |
 | No automatic image comparison | Not in scope | Review by eye |
 | H.264 check still in CI | Waiting for a decision | Remove or keep |

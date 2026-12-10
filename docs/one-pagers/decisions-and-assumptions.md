@@ -38,7 +38,7 @@
 - Decision: the brief's bonus is not built. A job is queued just after the database commit.
 - Reason: it was the first item cut; jobs are idempotent (safe to run twice).
 - Alternative: build the outbox.
-- Consequence: a lost certificate job is queued again from "Mes formations".
+- Consequence: a lost certificate job is queued again from "Mes formations". A lost video check leaves the video "En traitement"; the admin deletes it and adds it again.
 
 Details: [Learning rules](../annex/decisions-and-assumptions-details.md#learning-rules) · [Content and lifecycle](../annex/decisions-and-assumptions-details.md#content-and-lifecycle).
 

@@ -41,7 +41,7 @@ Details: [How tests are built](../annex/tests-details.md#how-tests-are-built).
 ## Limits
 
 - CI on GitHub never ran (account billing lock). Proof instead: the same commands passed locally on macOS. Linux is not proven yet.
-- There is one end-to-end journey, as the brief asks. Admin screens have screenshot tests, but they run only locally.
+- There is one end-to-end journey, as the brief asks. Admin screens have screenshot tests, but they run only locally, with the Docker app stopped.
 - There is no automatic visual comparison with the mockup; screenshots are reviewed by eye.
 - An extra H.264 playback test from the first day is still in CI, waiting for a decision.
 

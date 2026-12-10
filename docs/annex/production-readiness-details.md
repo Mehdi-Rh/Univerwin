@@ -34,7 +34,7 @@ Annex of the [production readiness one-pager](../one-pagers/production-readiness
 | Valkey persistence | No volume in `compose.yaml` | A restart logs everyone out and forgets idempotency keys | A volume or a managed service |
 | Secrets | Demo defaults in `compose.yaml` and `.env.example` | Weak if reused | A secret store; no defaults in production |
 | Image pinning | `cgr.dev/chainguard/minio:latest` (only `latest` is free) | An update could break the start | Pin a digest, or use a cloud bucket |
-| Outbox | Not built (decision D-07) | A job lost between commit and queue | Certificates are queued again from "Mes formations"; calling `upload-complete` again restarts a lost video check |
+| Outbox | Not built (decision D-07) | A job lost between commit and queue | Certificates are queued again from "Mes formations". A lost video check is not retried by the builder: the admin deletes the video and adds it again |
 | CI | Never ran on GitHub (account billing lock) | Pushes are not checked | Fix the account; run the workflow |
 | Fresh-clone check | Not done yet | The start on a new machine is not proven after the last changes | Clone, `docker compose up`, follow the README |
 

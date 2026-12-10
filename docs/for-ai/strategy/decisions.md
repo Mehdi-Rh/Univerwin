@@ -60,7 +60,7 @@ All LOCKED 2026-12-08 by Mehdi. They close gaps G2–G4 and G8 in [requirements.
 - **Decision:** not built. Jobs are enqueued after the commit; jobs are idempotent; a missing certificate is enqueued again when the learner opens "Mes formations".
 - **Why:** the brief calls the outbox a bonus; it was first in the cut order. Idempotent jobs already make retries safe.
 - **Alternatives rejected:** transactional outbox (task 37, cut 2026-12-09 to reduce scope).
-- **Consequence:** if the process dies between commit and enqueue, a job can be lost. The certificate job is recovered by the re-enqueue from "Mes formations". A lost probe job leaves the video `processing`; calling `upload-complete` again is safe and enqueues it again (`media.service.ts`), but nothing calls it automatically. TODO: confirm whether the builder UI retries it. Status LOCKED 2026-12-08, cut confirmed 2026-12-09.
+- **Consequence:** if the process dies between commit and enqueue, a job can be lost. The certificate job is recovered by the re-enqueue from "Mes formations". A lost probe job leaves the video `processing`; calling `upload-complete` again is safe and enqueues it again (`media.service.ts`), but nothing calls it automatically. The builder does not retry it either (checked 2026-12-10: `apps/web/src/features/builder/use-uploads.ts` calls it once, after the upload). The video stays "En traitement" with no "Renvoyer le fichier" button, and the server refuses a new file for it (A-10), so the admin deletes the video and adds it again. Status LOCKED 2026-12-08, cut confirmed 2026-12-09.
 
 ## Fast decisions (A-)
 
