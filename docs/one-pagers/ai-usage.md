@@ -7,7 +7,7 @@
 1. **Plan with the AI, decide myself.** The AI decoded the brief, wrote numbered requirements and found the gaps. I approved and locked the scope, chose the decisions and the time budget.
 2. **Review before code.** The AI reviewed its own architecture and data model before any code was written. It found real problems early, for example a certificate that would never be issued when the last step was a quiz.
 3. **Small tasks.** The work was cut into 37 task specs (small written tasks with tests). Each task ran in a fresh AI session, one at a time.
-4. **An overnight loop.** Most tasks ran unattended in a simple loop: one fresh AI session per task, then automatic checks (tests green, commit format, no locked document changed). A failed task was undone and retried once.
+4. **An overnight loop.** All 35 built tasks ran unattended in a simple loop: one fresh AI session per task, then automatic checks (tests green, commit format, no locked document changed). A failed task was undone and retried once.
 5. **A decision log.** When a task met a gap or a conflict, the AI took the safest choice, wrote it down with a way to undo it, and continued. I review that log.
 
 Details: [How the work was split](../annex/ai-usage-details.md#how-the-work-was-split).

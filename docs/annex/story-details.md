@@ -21,7 +21,7 @@ The brief lists seven criteria. This is how each one is answered.
 | Date | Step |
 |---|---|
 | 2026-12-08 | Brief decoded; requirements, decisions, architecture, data model, API contract and UI mockup written and locked; first tasks built |
-| 2026-12-09 | Tasks built one at a time, mostly by an overnight loop; test strategy changed to save AI usage (same tests, fewer full runs) |
+| 2026-12-09 | Tasks built one at a time by an overnight loop (it started on 2026-12-08 at task 01); test strategy changed to save AI usage (same tests, fewer full runs) |
 | 2026-12-09 18:00 | Deadline (Algiers time) |
 | 2026-12-10 | Last tasks (end-to-end, docs); docs restructured; CI commands run locally because GitHub CI is blocked by an account billing lock |
 

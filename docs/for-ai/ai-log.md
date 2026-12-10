@@ -2,7 +2,7 @@
 
 Purpose: Mehdi's working notes for the "AI-assisted development" part: what was asked, what the AI proposed, what was kept, changed or rejected, and why. Last update: 2026-12-10.
 
-- **Tools:** Claude Code (CLI). Opus and Sonnet models, chosen per task (see L09). Interactive sessions for planning; one fresh session per task for tasks 01–35, mostly in an unattended overnight loop (whether tasks 01–09 ran by hand or in the loop: TODO: confirm).
+- **Tools:** Claude Code (CLI). Opus and Sonnet models, chosen per task (see L09). Interactive sessions for planning; tasks 01–35 each ran in a fresh session in the unattended overnight loop (loop logs `task-01.log`…`task-35`, 2026-12-08 20:56 onward; the earlier plan to drive 01–09 by hand was not followed).
 - **Sources for each entry** are named in its last line. Raw loop logs (`docs/brainstorming/loop/logs/`) are not in git: they are large and may hold local paths. This log is their summary.
 - **Exact prompts:** only the loop's prompt template and this session's requests were kept word for word. For other entries "I asked" is a summary. To add an exact prompt, paste it under the entry.
 - **No personal data:** no emails, no secrets, no local paths.

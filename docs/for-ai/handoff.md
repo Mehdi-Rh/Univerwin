@@ -68,12 +68,10 @@ Decisions taken with Mehdi in this session: keep every old ID (code comments cit
 
 1. Fix the GitHub account billing lock, then run CI on GitHub once (R1).
 2. Do the manual audit, task 36 (R2).
-3. Decide LD-14: remove the H.264 spike test (`apps/web/e2e/h264.spec.ts`) and its CI step, or keep it.
+3. Decide LD-14: remove the H.264 spike test (`apps/web/e2e/h264.spec.ts`) and its CI step, or keep it. Advice: keep it. It plays both seed clips; the e2e plays only one.
 4. Review the build-loop decisions LD-01…LD-15 ([decisions](strategy/decisions.md#build-loop-decisions-ld-)).
-5. Decide whether to delete `docs/for-ai/design/screens/screens/` (88 old screenshot copies, no test writes there).
-6. Confirm the review of the screenshots against the mockup ([ui-spec](ui-spec.md)).
-7. Confirm whether tasks 01–09 ran in interactive sessions or in the loop (the plan and the notes disagree; `ai-log.md` says TODO).
-8. Push when ready (nothing is pushed by agents).
+5. Confirm the review of the screenshots against the mockup ([ui-spec](ui-spec.md)).
+6. Push when ready (nothing is pushed by agents).
 
 ## Quick commands
 

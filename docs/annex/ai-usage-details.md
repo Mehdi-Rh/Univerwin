@@ -11,7 +11,7 @@ Annex of the [AI usage one-pager](../one-pagers/ai-usage.md). Written from the f
 | Decisions | 2026-12-08 | Analysed six open points with their trade-offs | Chose each decision instead of asking the recruiter |
 | Architecture and data model | 2026-12-08 | Wrote them, then a deep review that found 8 + 7 issues | Approved the fixes |
 | UI | 2026-12-08 | Built the mockup board by board | Reviewed and locked each board |
-| Tasks 01–35 | 2026-12-08 to 12-10 | One fresh session per task, one task at a time, mostly in the overnight loop | Fixed the loop, reviewed the morning report |
+| Tasks 01–35 | 2026-12-08 to 12-10 | One fresh session per task, one task at a time, in the overnight loop | Fixed the loop, reviewed the morning report |
 | Docs restructure | 2026-12-10 | Moved working notes, wrote AI docs and these one-pagers, ran the CI commands locally | Chose the structure and approved each step |
 
 Models: from task 18 on, Opus for 9 units and Sonnet for 6 simpler screen units; a failed unit was retried on Opus.

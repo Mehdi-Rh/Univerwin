@@ -51,4 +51,3 @@ There is **one copy** of the tokens: `apps/web/src/index.css` (Tailwind 4 `@them
 - **File name:** `<task>-<screen>[-<state>]-<desktop|mobile>[-rtl].png`. The number is the build task that made the screen (see [ui-spec](../ui-spec.md)).
 - **Sizes:** desktop 1280 px wide (height 600–2000 px depending on the screen), mobile 375 × 812 px.
 - **Review:** there is no automatic image comparison. Mehdi reviews the screenshots against the mockup by eye. Whether this review is done: TODO: confirm.
-- **Leftover:** `screens/screens/` holds 88 older copies (57 identical, 31 older versions) from an earlier run. No test writes there. Waiting for Mehdi's OK to delete it.
