@@ -5,7 +5,11 @@ set -euo pipefail
 base="${TASK_BASE:-HEAD}"
 changed=$({ git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u)
 
-pnpm lint && pnpm typecheck && pnpm check && pnpm check:gen
+# One command per line: under `set -e`, a failure inside an `&&` list would not stop the script.
+pnpm lint
+pnpm typecheck
+pnpm check
+pnpm check:gen
 
 shared='^(db/migrations/|packages/contracts/src/|apps/api/src/shared/|apps/api/src/modules/auth/|apps/api/src/(app|worker)\.module\.ts$|apps/api/test/|package\.json$|pnpm-lock\.yaml$|vitest\.config\.ts$)'
 if [ "${FULL:-0}" = 1 ] || grep -qE "$shared" <<<"$changed"; then
