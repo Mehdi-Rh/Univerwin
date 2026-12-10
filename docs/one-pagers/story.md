@@ -4,7 +4,7 @@
 
 ## 1. The brief, and what I read in it
 
-The brief is a full product in miniature: a course builder, a video player that can't be skipped, two kinds of quizzes, certificates, statistics, all on a fixed stack. I first listed what is graded and how a reviewer would probe it: the data model, the anti-skip rules, the security of answers and roles, the API contract, the tests, and a design that weighs as much as the code. Everything below follows from that list.
+The brief is a full product in miniature: a course builder, a video player that can't be skipped, two kinds of quizzes, certificates, statistics, all on a fixed stack. I first listed what is graded and how a reviewer would probe it: the data model, the anti-skip rules, the security of answers and roles, the API contract, the tests, and a design that weighs as much as the code. Everything below follows from that list. Details: [What is graded](../annex/story-details.md#what-is-graded).
 
 ## 2. How I worked
 
@@ -12,7 +12,7 @@ The brief is a full product in miniature: a course builder, a video player that 
 2. **Design before code.** Screens were mocked first, so the API serves the screens and not the other way round.
 3. **Contract first.** The API is written in TypeSpec; the typed client, the TanStack Query hooks and the database types are generated, never hand-written ([Generated code](../../README.md#generated-code)).
 4. **Tests decided up front.** Every route is tested for anonymous, learner and admin callers from one table ([`matrix.ts`](../../apps/api/test/matrix.ts)); the high-risk rules are tagged `@critical` and run on every push ([Run the tests](../../README.md#run-the-tests)).
-5. **Small steps.** The work was split into small task specs, built one at a time, each one gated by lint, typecheck, convention checks and its tests, with one-line commits.
+5. **Small steps.** The work was split into small task specs, built one at a time, each one gated by lint, typecheck, convention checks and its tests, with one-line commits. How AI was used: [AI usage](ai-usage.md).
 
 ## 3. The key choices
 
@@ -32,7 +32,7 @@ The brief is a full product in miniature: a course builder, a video player that 
 
 ## 5. What I left out, on purpose
 
-To ship everything the brief requires on time, I cut what it does not require: the optional transactional outbox (jobs are queued after the commit and are safe to run twice), uploading several videos at once, some extra tooltips and confirmations in the course builder, and a CI run of the full test suite (CI runs the high-risk set; the full suite runs locally). Also left out: sign-up, PDF certificates, video transcoding and real-time updates, which the brief puts out of scope ([Spec gaps and decisions](decisions-and-assumptions.md)).
+To ship everything the brief requires on time, I cut what it does not require: the optional transactional outbox (jobs are queued after the commit and are safe to run twice), uploading several videos at once, some extra tooltips and confirmations in the course builder, and a CI run of the full test suite (CI runs the high-risk set; the full suite runs locally). Also left out: sign-up, PDF certificates, video transcoding and real-time updates, which the brief puts out of scope ([Spec gaps and decisions](decisions-and-assumptions.md)). Details: [Scope cuts](../annex/story-details.md#scope-cuts).
 
 ## 6. What comes next
 
@@ -40,6 +40,8 @@ To ship everything the brief requires on time, I cut what it does not require: t
 - Resumable and parallel video uploads for large files ([Edtech considerations](../../README.md#edtech-considerations)).
 - A stats cache for large cohorts: the queries are indexed and ready for it ([Statistics](../../DESIGN.md#statistics)).
 - PDF certificates and a certificate column in the learners list.
+
+Full list and timeline: [What comes next](../annex/story-details.md#what-comes-next), [Timeline](../annex/story-details.md#timeline).
 
 ---
 
