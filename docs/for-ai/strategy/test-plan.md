@@ -23,7 +23,7 @@ Purpose: which test sets exist, how long they take, what each test file protects
 
 | Set | Command | What runs | Where it runs | Measured time |
 |---|---|---|---|---|
-| Full unit + integration | `pnpm test` | 74 Vitest files (46 unit, 28 integration) | Locally; CI manual run | 93–134 s (four local runs, 2026-12-10; 1112 tests in the last one) |
+| Full unit + integration | `pnpm test` | 75 Vitest files (47 unit, 28 integration) | Locally; CI manual run | 93–163 s (five local runs, 2026-12-10; 1117 tests in the last one) |
 | Critical | `pnpm test:critical` | Vitest tests with `@critical` in the title: 25 files, 256 tests | CI on every push | 27 s (local, 2026-12-10) |
 | End-to-end | `pnpm test:e2e` | Playwright `@critical`: E-02 only. Starts its own compose project `univerwin-e2e` (ports 18280, 19280, 19281) and removes it after | CI on every push | 1.5 min (local, 2026-12-10, inside `verify:ci`) |
 | H.264 spike | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | E-01 (no tag, so not in `test:e2e`) | CI, last step | 3 tests in 6.5 s (local, 2026-12-10) |
@@ -34,7 +34,7 @@ Purpose: which test sets exist, how long they take, what each test file protects
 
 **CI status (2026-12-10).** GitHub Actions has one run (commit `8dd87ed`) and it did not start: "the account is locked due to a billing issue". So no test has ever run on GitHub. The same commands were run locally on 2026-12-10 (commit `2c21e30`, macOS, Node 24.5, Docker 28.5): `pnpm verify:ci` exit 0 in 189 s, then the H.264 test, 3 passed. Not yet proven on a Linux runner.
 
-**Known weakness (LD-09).** `scripts/verify-task.sh` line 8 chains the static checks with `&&` under `set -e`. A failure before the last command does not stop the script, so `verify:task` can end green after a red lint. `pnpm verify` is not affected.
+**Fixed weakness (LD-09).** `scripts/verify-task.sh` used to chain the static checks with `&&` under `set -e`, so a failed lint did not stop it. Fixed on 2026-12-10 (commit `9a16efd`): one command per line. `scripts/verify-task.spec.ts` runs the script with a fake `pnpm` and checks that each failed static check stops it before any test.
 
 ## Critical areas
 
@@ -110,6 +110,7 @@ Vitest, no I/O, beside the code.
 | U-44 | `scripts/check-migrations.spec.ts` | check-migrations | – |
 | U-45 | `scripts/commit-msg.spec.ts` | commit-msg hook | – |
 | U-46 | `scripts/docs-links.spec.ts` | doc links | – |
+| U-47 | `scripts/verify-task.spec.ts` | verify-task stops at the first failed static check (LD-09) | – |
 
 ### Integration (I-)
 

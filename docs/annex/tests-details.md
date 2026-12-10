@@ -6,9 +6,9 @@ Annex of the [tests one-pager](../one-pagers/tests.md). The full list of test fi
 
 | Set | Command | Content | Runs where | Time |
 |---|---|---|---|---|
-| Unit | `pnpm test:unit` | 46 files: pure rules (progression, scoring, eligibility, policies, cursor), web logic, contract checks, script checks | Locally | Part of `pnpm test` |
+| Unit | `pnpm test:unit` | 47 files: pure rules (progression, scoring, eligibility, policies, cursor), web logic, contract checks, script checks | Locally | Part of `pnpm test` |
 | Integration | `pnpm test:int` | 28 files: every route through the real Nest app on real Postgres 17, Valkey and MinIO (Testcontainers + supertest) | Locally | Part of `pnpm test` |
-| All Vitest | `pnpm test` | Unit + integration | Locally; CI manual run | 93 s, 103 s, 111 s and 134 s in four local runs on 2026-12-10 (1112 tests in the last one) |
+| All Vitest | `pnpm test` | Unit + integration | Locally; CI manual run | 93 s, 103 s, 111 s, 134 s and 163 s in five local runs on 2026-12-10 (1117 tests in the last one) |
 | High-risk | `pnpm test:critical` | Vitest tests whose title ends with `@critical` | CI on every push | 27 s (local) |
 | End-to-end | `pnpm test:e2e` | Playwright tests tagged `@critical` (one journey) | CI on every push | 1.5 min (local) |
 | H.264 check | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | Checks the seed videos play in Chrome | CI, last step | 6.5 s, 3 tests (local) |
@@ -77,4 +77,3 @@ Axe (an accessibility checker) must find no serious or critical issue. The test 
 | Screens not in CI | Screenshots are for review, not assertions | Keep local |
 | No automatic image comparison | Not in scope | Review by eye |
 | H.264 check still in CI | Waiting for a decision | Remove or keep |
-| `verify:task` can hide a red lint | Shell `&&` list under `set -e` | Fix line 8 of `scripts/verify-task.sh`; `pnpm verify` is not affected |

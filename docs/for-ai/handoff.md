@@ -15,7 +15,7 @@ Purpose: read this first in a new session. Where the project stands, what change
 | Area | Status | Proof |
 |---|---|---|
 | Scope (FR, NFR) | All Must items built (tasks 01–35 done). Could item (outbox, task 37) cut | `docs/brainstorming/loop/REPORT.md`; [requirements](strategy/requirements.md#known-differences-between-requirements-and-the-build) |
-| Unit + integration tests | Green: 74 files, 1112 tests, 134 s (last full run, 2026-12-10, commit `bfb3256`). The count grows with each new doc file (docs test) | `pnpm verify` |
+| Unit + integration tests | Green: 75 files, 1117 tests, 163 s (last full run, 2026-12-10, commit `9a16efd`). The count grows with each new doc file (docs test) | `pnpm verify` |
 | CI pipeline | Green **locally**; never ran on GitHub | [CI](#ci) |
 | End-to-end | Green locally (E-02, 1.5 min) | [CI](#ci) |
 | Final manual audit (task 36) | **Not done**: no box ticked | `docs/brainstorming/loop/MANUAL-AUDIT.md` |
@@ -49,6 +49,9 @@ Run on 2026-12-10 09:31–09:35 (CET), commit `2c21e30`, macOS, Node v24.5.0, Do
 | `1aef57c` | One-pagers: architecture, tests, production readiness, AI usage; annexes for every one-pager plus `setup-details.md` and `design-details.md` | Human docs written from these AI docs |
 | `abd680f` | README: "Read this first" table; setup, stack and layout moved to `docs/annex/setup-details.md`; seed accounts and edtech section unchanged; README ≤ 1000 words (test) | README is a one-pager |
 | `bfb3256` | `DESIGN.md`: annex links; soft delete list now includes questions and options (it was missing them) | Links to details; fix a small error found in the migrations |
+| `cf051f4` | Removed `docs/for-ai/design/screens/screens/` (88 old copies; each file also in the main folder; nothing referred to it) | Mehdi's OK |
+| `a13f371` | AI docs: the loop built tasks 01–35 (loop logs and `status.txt`) | Fact checked in the loop files |
+| `9a16efd` | `scripts/verify-task.sh` stops at the first failed static check; new test `scripts/verify-task.spec.ts` (U-47) fails on the old script | Fix LD-09 |
 
 Decisions taken with Mehdi in this session: keep every old ID (code comments cite them); do not rename tests to add test IDs (IDs are per file in the test plan); raw loop logs stay out of git; only a root `CLAUDE.md` (no `spec.md`, `tasks.md`, `PROMPT.md`, `context.md`, `progress.md`, `blockers.md`: the project is built and those exist in `docs/brainstorming/`).
 
@@ -58,7 +61,6 @@ Decisions taken with Mehdi in this session: keep every old ID (code comments cit
 |---|---|---|---|
 | R1 | CI never ran on GitHub | A reviewer sees a red CI run | Fix the account billing, then re-run the workflow. Until then, point to [CI](#ci) |
 | R2 | Task 36 (fresh clone, manual checks) not done | `docker compose up` on a clean machine is not proven after the last changes | Follow `docs/brainstorming/loop/MANUAL-AUDIT.md`. Note: its line "`docs/` must not be in git" is out of date (Mehdi changed this on 2026-12-10) |
-| R3 | `verify:task` can end green after a red lint (LD-09) | Only affects the build loop | Add `\|\| exit 1` to line 8 of `scripts/verify-task.sh`, or use `pnpm verify` |
 | R4 | MinIO image `cgr.dev/chainguard/minio:latest` is not pinned | A new image could break the stack | Re-check on a fresh machine (R2) |
 | R5 | Valkey has no volume in compose | A restart logs everyone out | Fine for a demo; add a volume for production |
 | R6 | Repo is public and now holds `docs/brainstorming/` | Working notes are visible | Scanned for secrets, emails and local paths on 2026-12-10: none found (one local path replaced) |

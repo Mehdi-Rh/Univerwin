@@ -181,7 +181,7 @@ Taken by the build loop (Claude Code, one session per task) on its own, inside t
 | LD-06 | 22, 23 | Not-enrolled learners see the outline read-only; quiz rows labelled by placement | FR-LRN-2 wants the outline |
 | LD-07 | 24 | Player details: no captions button, poster = cover, reachable limit = max(credit, resume, played), speeds per P-07 | Not on the boards or in the contract |
 | LD-08 | 24 | Offline queue: reports one at a time with `keepalive`; network error or 5xx holds the queue, retry every 5 s and on `online`; 4xx drops the report | NFR-EDU-7 |
-| LD-09 | 24 | `verify-task.sh` can hide a red static check (a failure inside an `&&` list does not stop `set -e`) | Logged only; still not fixed (line 8 of `scripts/verify-task.sh`) |
+| LD-09 | 24 | `verify-task.sh` can hide a red static check (a failure inside an `&&` list does not stop `set -e`) | Fixed 2026-12-10 (commit `9a16efd`), tested by `scripts/verify-task.spec.ts` |
 | LD-10 | 25 | Quiz feedback uses an icon, not a score ring; `@axe-core/playwright` added as a dev dependency | The locked mockup shows no ring; the spec asks for axe |
 | LD-11 | 26, 27 | Certificate page is one public view; the new-course dialog sends the title as the description | Least code; locked mockup shows a title-only dialog |
 | LD-12 | 28, 29, 30 | Builder, upload and quiz drawer details (one upload at a time, cover saved on upload end, quiz needs ≥ 1 question, quiz moment from 0:01) | Least code that matches the boards and the frozen contract |

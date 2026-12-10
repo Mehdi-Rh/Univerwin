@@ -111,8 +111,8 @@ Entry template:
 ### L12 · 2026-12-09 · review
 - I asked: nothing; the task 24 session found it.
 - AI gave: `scripts/verify-task.sh` (added for the scoped check on 2026-12-09) chains the static checks with `&&` under `set -e`, so a red lint does not stop it and it can end green.
-- I decided: not fixed yet (LD-09). `pnpm verify` is not affected.
-- Why: found late in the night; the loop was the only user. Still open, see [handoff](handoff.md).
+- I decided: fixed on 2026-12-10 (commit `9a16efd`): one command per line, plus a test with a fake `pnpm` that fails on the old script (3 of 5 cases) and passes on the new one.
+- Why: a check that can hide a red lint gives false confidence (LD-09). Mehdi asked for the fix after the docs restructure.
 - Source: `DECISIONS-LOG.md` "24 · Loop: verify:task does not stop on a red static check".
 
 ### L13 · 2026-12-08 · implement
