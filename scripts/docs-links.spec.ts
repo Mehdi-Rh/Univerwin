@@ -99,6 +99,12 @@ describe('deliverable docs fit one page', () => {
   it('DESIGN.md has at most 700 words', () => {
     expect(words('DESIGN.md')).toBeLessThanOrEqual(700);
   });
+  it('README.md has at most 1000 words and starts with the "Read this first" table', () => {
+    expect(words('README.md')).toBeLessThanOrEqual(1000);
+    expect(read('README.md').indexOf('## Read this first')).toBeLessThan(
+      read('README.md').indexOf('## Run it'),
+    );
+  });
   it('docs/one-pagers/decisions-and-assumptions.md has at most 700 words', () => {
     expect(words('docs/one-pagers/decisions-and-assumptions.md')).toBeLessThanOrEqual(700);
   });

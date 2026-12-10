@@ -10,7 +10,7 @@ The brief is a full product in miniature: a course builder, a video player that 
 
 1. **Requirements first.** I turned the brief into numbered requirements, and every gap into a written decision instead of a guess: see [DECISIONS.md](decisions-and-assumptions.md).
 2. **Design before code.** Screens were mocked first, so the API serves the screens and not the other way round.
-3. **Contract first.** The API is written in TypeSpec; the typed client, the TanStack Query hooks and the database types are generated, never hand-written ([Generated code](../../README.md#generated-code)).
+3. **Contract first.** The API is written in TypeSpec; the typed client, the TanStack Query hooks and the database types are generated, never hand-written ([Generated code](../annex/setup-details.md#generated-code)).
 4. **Tests decided up front.** Every route is tested for anonymous, learner and admin callers from one table ([`matrix.ts`](../../apps/api/test/matrix.ts)); the high-risk rules are tagged `@critical` and run on every push ([Run the tests](../../README.md#run-the-tests)).
 5. **Small steps.** The work was split into small task specs, built one at a time, each one gated by lint, typecheck, convention checks and its tests, with one-line commits. How AI was used: [AI usage](ai-usage.md).
 
