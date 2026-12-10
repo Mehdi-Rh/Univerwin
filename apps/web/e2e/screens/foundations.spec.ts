@@ -85,6 +85,9 @@ for (const viewport of viewports) {
       const menu = page.getByRole('button', { name: menuName });
       await expect(menu).toBeVisible();
       expect(await horizontalOverflow(page)).toBe(0);
+      // The logo is the way home from any page of the area.
+      const logo = page.getByRole('link', { name: /Académie/ }).locator('visible=true');
+      await expect(logo).toHaveAttribute('href', role === 'admin' ? '/admin' : '/');
       await page.screenshot({ path: `${shots}/19-layout-${role}-${viewport.name}.png` });
       if (role === 'admin' && viewport.name === 'desktop') return;
       await menu.click();

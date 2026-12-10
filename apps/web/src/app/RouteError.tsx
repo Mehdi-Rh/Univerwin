@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { useRouteError } from 'react-router';
+import { House } from 'lucide-react';
+import { Link, useRouteError } from 'react-router';
+import { buttonClass } from '../ui/Button';
 import { ErrorState } from '../ui/States';
 
 const Page = ({ children }: { children: ReactNode }) => (
@@ -18,6 +20,11 @@ export function RouteError() {
   return (
     <Page>
       <ErrorState error={error} onRetry={() => window.location.reload()} />
+      {/* Outside both layouts: without this, a crash leaves only "Réessayer". "/" picks the role's home. */}
+      <Link to="/" className={buttonClass('ghost', 'mt-4 self-center')}>
+        <House aria-hidden="true" className="size-4" />
+        Retour à l'accueil
+      </Link>
     </Page>
   );
 }

@@ -97,8 +97,8 @@ A screen is done when all of these are true:
 | Requirements | FR-PUB-1, NFR-EDU-2, NFR-EDU-3, A-26 |
 | Screenshots | `26-certificate`, `26-certificate-unknown` (d, m) |
 | States | Verify form; valid code (panel + certificate card); unknown or badly shaped code |
-| Key text | "Certificat valide", "Imprimer", "Copier le lien de vérification", "Code inconnu" |
-| Notes | One public page for both frames of the board (LD-11). Shows name, course, date only |
+| Key text | "Certificat valide", "Imprimer", "Copier le lien de vérification", "Code inconnu", "Accueil" |
+| Notes | One public page for both frames of the board (LD-11). Shows name, course, date only. The header logo and "Accueil" link to `/`, which sends a learner to Mes formations, an admin to `/admin`, a visitor to the login |
 | Test | S-05 (a badly shaped code is refused before any request) |
 
 ## Admin screens
@@ -169,5 +169,5 @@ A screen is done when all of these are true:
 | Boards | 0, 14 |
 | Requirements | NFR-UX-2, NFR-UX-4, NFR-EDU-6 |
 | Screenshots | `19-foundations`, `19-dialog`, `19-drawer` (d, m, each also `-rtl`); `19-layout-admin` (d, m), `19-layout-admin-mobile-menu`; `19-layout-learner` (d, m), `19-layout-learner-desktop-menu`, `19-layout-learner-mobile-menu` |
-| States | Buttons, inputs, pills, cards, progress; dialog; drawer; toasts; skeleton, empty and error states; learner and admin layouts with their menus; RTL mirror |
-| Test | S-07 (layouts at each width; no horizontal overflow; toasts sit at the inline end: right in LTR, left in RTL) |
+| States | Buttons, inputs, pills, cards, progress; dialog; drawer; toasts; skeleton, empty and error states; learner and admin layouts with their menus; RTL mirror. The layout logo links home (`/` learner, `/admin` admin); the crash page (`app/RouteError.tsx`) adds "Retour à l'accueil" next to "Réessayer" |
+| Test | S-07 (layouts at each width; no horizontal overflow; logo links home; toasts sit at the inline end: right in LTR, left in RTL) |

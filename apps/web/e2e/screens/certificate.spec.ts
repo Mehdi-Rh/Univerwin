@@ -66,6 +66,22 @@ test(
 );
 
 test(
+  'a way home: logo and "Accueil" go to /, which sends a visitor to the login',
+  { tag: '@local' },
+  async ({ page }) => {
+    await mockApi(page, known);
+    await page.goto(`${base}certificates/K7QM-4XPA-9TRB`);
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: 'Univerwin Académie' })).toHaveAttribute(
+      'href',
+      '/',
+    );
+    await header.getByRole('link', { name: 'Accueil' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  },
+);
+
+test(
   'typing a code in any spelling goes to the plain code',
   { tag: '@local' },
   async ({ page }) => {

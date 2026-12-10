@@ -53,12 +53,12 @@ export function AdminLayout({ me }: { me: AuthMe }) {
         className="hidden w-55 shrink-0 flex-col gap-1 bg-slate-900 px-3 py-5 text-sm text-slate-300 md:flex"
       >
         <div className="mx-2 mb-5 text-white">
-          <Logo>Académie · Admin</Logo>
+          <Logo to="/admin">Académie · Admin</Logo>
         </div>
         <AdminNav me={me} />
       </nav>
       <header className="flex items-center justify-between border-b border-slate-200 bg-white py-2 ps-4 pe-2 md:hidden">
-        <Logo>Académie · Admin</Logo>
+        <Logo to="/admin">Académie · Admin</Logo>
         <button
           type="button"
           aria-label="Menu"

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { publicGetCertificateOptions } from '@univerwin/contracts/query';
 import type { PublicCertificateCheck } from '@univerwin/contracts/types';
-import { CircleX, Link as LinkIcon, Printer, Search, ShieldCheck } from 'lucide-react';
+import { CircleX, House, Link as LinkIcon, Printer, Search, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { problemCode, problemMessages } from '../api/problem-messages';
 import {
   certificatePath,
@@ -15,7 +15,7 @@ import {
   verificationLink,
 } from '../features/certificates/certificate-code';
 import { Logo } from '../layouts/Logo';
-import { Button } from '../ui/Button';
+import { Button, buttonClass } from '../ui/Button';
 import { ErrorState, Loading, Skeleton } from '../ui/States';
 import { toasts } from '../ui/toast-store';
 
@@ -216,8 +216,13 @@ export function Component() {
 
   return (
     <div className="min-h-dvh bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-3 md:px-6 print:hidden">
-        <Logo>Univerwin Académie</Logo>
+      <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 md:px-6 print:hidden">
+        <Logo to="/">Univerwin Académie</Logo>
+        {/* "/" sends a learner to Mes formations, an admin to /admin, a visitor to the login. */}
+        <Link to="/" className={buttonClass('ghost')}>
+          <House aria-hidden="true" className="size-4" />
+          Accueil
+        </Link>
       </header>
       <main
         id="main"

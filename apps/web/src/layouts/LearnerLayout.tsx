@@ -28,7 +28,7 @@ export function LearnerLayout({ me }: { me: AuthMe }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="hidden items-center justify-between px-8 py-2.5 md:flex">
           <div className="flex items-center gap-7">
-            <Logo>Univerwin Académie</Logo>
+            <Logo to="/">Univerwin Académie</Logo>
             <nav aria-label="Principale" className="flex gap-1">
               {links.map((link) => (
                 <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
@@ -40,7 +40,7 @@ export function LearnerLayout({ me }: { me: AuthMe }) {
           <AccountMenu me={me} />
         </div>
         <div className="flex items-center justify-between py-2 ps-4 pe-2 md:hidden">
-          <Logo>Académie</Logo>
+          <Logo to="/">Académie</Logo>
           <button
             type="button"
             aria-label="Menu"

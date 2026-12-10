@@ -15,7 +15,7 @@ Purpose: read this first in a new session. Where the project stands, what change
 | Area | Status | Proof |
 |---|---|---|
 | Scope (FR, NFR) | All Must items built (tasks 01–35 done). Could item (outbox, task 37) cut | `docs/brainstorming/loop/REPORT.md`; [requirements](strategy/requirements.md#known-differences-between-requirements-and-the-build) |
-| Unit + integration tests | Green: 75 files, 1117 tests, 163 s (last full run, 2026-12-10, commit `9a16efd`). The count grows with each new doc file (docs test) | `pnpm verify` |
+| Unit + integration tests | Green: 75 files, 1122 tests, 68 s (last full run, 2026-12-10, code of `e7f39fc` plus the way-home fix, then committed). The count grows with each new doc file (docs test) | `pnpm verify` |
 | CI pipeline | Green **locally**; never ran on GitHub | [CI](#ci) |
 | End-to-end | Green locally (E-02, 1.5 min) | [CI](#ci) |
 | Final manual audit (task 36) | **Not done**: no box ticked | `docs/brainstorming/loop/MANUAL-AUDIT.md` |
@@ -53,6 +53,8 @@ Run on 2026-12-10 09:31–09:35 (CET), commit `2c21e30`, macOS, Node v24.5.0, Do
 | `a13f371` | AI docs: the loop built tasks 01–35 (loop logs and `status.txt`) | Fact checked in the loop files |
 | `9a16efd` | `scripts/verify-task.sh` stops at the first failed static check; new test `scripts/verify-task.spec.ts` (U-47) fails on the old script | Fix LD-09 |
 | `docs(one-pagers): add user guide…` | New one-pager `docs/one-pagers/user-guide.md` (admin panel and learner journey, 743 words) and annex `docs/annex/user-guide-details.md`; row added to the README "Read this first" table. Written from `ui-spec.md`, `requirements.md`, `DESIGN.md` and the UI labels in `apps/web/src` | Mehdi asked for a how-to-use page with short annexes |
+| `e7f39fc` | `upload-url` accepts a new file for an interrupted upload (`uploading`) as well as `failed` (R8, A-10). Two new tests in `media.int.spec.ts` | "Renvoyer le fichier" was shown for an interrupted upload but the server refused it (409) |
+| `fix(web): link the logo home…` | The logo in both layouts links home (`/` learner, `/admin` admin). The certificate page has the logo link and an "Accueil" button; the crash page (`RouteError.tsx`) has "Retour à l'accueil". `/` sends each role to its home and a visitor to the login. New checks in `certificate.spec.ts` and `foundations.spec.ts`; 4 certificate screenshots updated | Mehdi: every page needs a way back to the main page (the certificate page had none) |
 
 Decisions taken with Mehdi in this session: keep every old ID (code comments cite them); do not rename tests to add test IDs (IDs are per file in the test plan); raw loop logs stay out of git; only a root `CLAUDE.md` (no `spec.md`, `tasks.md`, `PROMPT.md`, `context.md`, `progress.md`, `blockers.md`: the project is built and those exist in `docs/brainstorming/`).
 
