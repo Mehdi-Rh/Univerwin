@@ -25,14 +25,14 @@ Purpose: which test sets exist, how long they take, what each test file protects
 |---|---|---|---|---|
 | Full unit + integration | `pnpm test` | 74 Vitest files (46 unit, 28 integration) | Locally; CI manual run | 93 s and 103 s (two local runs, 2026-12-10, 1108 tests at that time) |
 | Critical | `pnpm test:critical` | Vitest tests with `@critical` in the title: 25 files, 256 tests | CI on every push | 27 s (local, 2026-12-10) |
-| End-to-end | `pnpm test:e2e` | Playwright `@critical`: E-02 only. Starts its own compose project `univerwin-e2e` (ports 18280, 19280, 19281) and removes it after | CI on every push | TODO: confirm (not measured yet) |
-| H.264 spike | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | E-01 (no tag, so not in `test:e2e`) | CI, last step | TODO: confirm |
+| End-to-end | `pnpm test:e2e` | Playwright `@critical`: E-02 only. Starts its own compose project `univerwin-e2e` (ports 18280, 19280, 19281) and removes it after | CI on every push | 1.5 min (local, 2026-12-10, inside `verify:ci`) |
+| H.264 spike | `pnpm --filter @univerwin/web exec playwright test e2e/h264.spec.ts` | E-01 (no tag, so not in `test:e2e`) | CI, last step | 3 tests in 6.5 s (local, 2026-12-10) |
 | Screens | `pnpm test:screens` | Playwright `@local`: S-01…S-14. Screenshots into `docs/for-ai/design/screens/` plus some screen checks | Locally only, never in CI | TODO: confirm |
 | Full check | `pnpm verify` | lint, typecheck, convention checks (`pnpm check`), generated files clean (`pnpm check:gen`), `pnpm test` | Locally before a commit | TODO: confirm (not timed alone; the tests inside it take the "Full" time above) |
-| CI check | `pnpm verify:ci` | lint, typecheck, checks, generated files, `test:critical`, `test:e2e` | CI on every push (`.github/workflows/ci.yml`) | **Never measured: CI has never run** (see below) |
+| CI check | `pnpm verify:ci` | lint, typecheck, checks, generated files, `test:critical`, `test:e2e` | CI on every push (`.github/workflows/ci.yml`) | 189 s locally (2026-12-10, exit 0). Never run on GitHub (see below) |
 | Scoped check | `pnpm verify:task` | Static checks once, then the changed files' tests; full suite when shared code changed (`scripts/verify-task.sh`) | Build loop, per task | Varies |
 
-**CI status (2026-12-10).** GitHub Actions has one run (commit `8dd87ed`) and it did not start: "the account is locked due to a billing issue". So no test has ever run on GitHub. The e2e and the H.264 check on Linux are proven only locally.
+**CI status (2026-12-10).** GitHub Actions has one run (commit `8dd87ed`) and it did not start: "the account is locked due to a billing issue". So no test has ever run on GitHub. The same commands were run locally on 2026-12-10 (commit `2c21e30`, macOS, Node 24.5, Docker 28.5): `pnpm verify:ci` exit 0 in 189 s, then the H.264 test, 3 passed. Not yet proven on a Linux runner.
 
 **Known weakness (LD-09).** `scripts/verify-task.sh` line 8 chains the static checks with `&&` under `set -e`. A failure before the last command does not stop the script, so `verify:task` can end green after a red lint. `pnpm verify` is not affected.
 
