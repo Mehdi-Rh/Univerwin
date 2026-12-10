@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Scoped check for one task (docs/07-test-strategy.md §2). Static checks once, then this task's tests only.
+# Scoped check for one task (docs/brainstorming/07-test-strategy.md §2). Static checks once, then this task's tests only.
 # Full suite when FULL=1 or when shared code changed. TASK_BASE = commit the task started from (default HEAD).
 set -euo pipefail
 base="${TASK_BASE:-HEAD}"

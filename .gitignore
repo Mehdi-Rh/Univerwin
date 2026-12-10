@@ -1,5 +1,5 @@
-# Working notes (evaluation, requirements, conventions, plans): kept local, not part of the deliverable
-docs/
+# Raw agent logs from the build loop: large and may hold local paths; summarised in docs/for-ai/ai-log.md
+docs/brainstorming/loop/logs/
 # Local agent instructions, not part of the deliverable
 CLAUDE.local.md
 # Secrets: only .env.example is committed

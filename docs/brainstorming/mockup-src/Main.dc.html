@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fondations UI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4f46e5}a:hover{color:#4338ca}
+button,input{font-family:inherit}
+*,*::before,*::after{box-sizing:border-box}
+</style>
+</helmet>
+<div style="width: 1280px; min-height: 1620px; box-sizing: border-box; padding: 48px; background: #f8fafc; font-family: Inter, system-ui, sans-serif; color: #0f172a; display: flex; flex-direction: column; gap: 28px">
+  <div>
+    <p style="margin: 0; font-size: 13px; font-weight: 600; color: #4f46e5; letter-spacing: .06em">UNIVERWIN ACADÉMIE · CHUNK 0</p>
+    <h1 style="margin: 6px 0 0; font-size: 36px">Fondations</h1>
+    <p style="margin: 6px 0 0; font-size: 15px; color: #475569">« Calm focus » : surfaces claires, un seul accent, le contenu d'apprentissage au premier plan.</p>
+    <p style="margin: 4px 0 0; font-size: 13px; color: #64748b">Valeurs issues du design system « Univerwin Académie » (tokens, rayons 8/12, bordure de champ #8190a5, anneau de focus #6366f1).</p>
+  </div>
+
+  <div style="display: flex; gap: 24px; align-items: flex-start">
+    <!-- LEFT -->
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 24px">
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Couleurs</h2>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 12px">
+          <div><div style="height: 56px; border-radius: 8px; background: #4f46e5"></div><b style="display: block; margin-top: 6px">Accent</b><span style="color: #475569">indigo-600 · actions, progression</span></div>
+          <div><div style="height: 56px; border-radius: 8px; background: #059669"></div><b style="display: block; margin-top: 6px">Succès</b><span style="color: #475569">emerald-600 · terminé, juste</span></div>
+          <div><div style="height: 56px; border-radius: 8px; background: #f59e0b"></div><b style="display: block; margin-top: 6px">Attention</b><span style="color: #475569">amber-500 · en traitement</span></div>
+          <div><div style="height: 56px; border-radius: 8px; background: #e11d48"></div><b style="display: block; margin-top: 6px">Erreur</b><span style="color: #475569">rose-600 · échec, faux</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; font-size: 12px; color: #475569">
+          <div><div style="height: 32px; border-radius: 8px; background: #0f172a"></div>texte</div>
+          <div><div style="height: 32px; border-radius: 8px; background: #475569"></div>secondaire</div>
+          <div><div style="height: 32px; border-radius: 8px; background: #e2e8f0"></div>bordures</div>
+          <div><div style="height: 32px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; box-sizing: border-box"></div>fond</div>
+          <div><div style="height: 32px; border-radius: 8px; background: #eef2ff"></div>teinte accent</div>
+          <div><div style="height: 32px; border-radius: 8px; background: #ffffff; border: 1px solid #e2e8f0; box-sizing: border-box"></div>cartes</div>
+        </div>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Typographie · Inter</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 90px; font-size: 12px; color: #64748b">Titre 28/700</span><span style="font-size: 28px; font-weight: 700">Python débutant</span></div>
+          <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 90px; font-size: 12px; color: #64748b">Section 18/600</span><span style="font-size: 18px; font-weight: 600">Chapitre 2 · Les bases</span></div>
+          <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 90px; font-size: 12px; color: #64748b">Corps 15/400</span><span style="font-size: 15px">Il vous reste 2 vidéos et 1 quiz requis.</span></div>
+          <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 90px; font-size: 12px; color: #64748b">Légende 13/500</span><span style="font-size: 13px; font-weight: 500; color: #475569">3 chapitres · 52 min</span></div>
+          <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 90px; font-size: 12px; color: #64748b">Chiffres</span><span style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums">02:10 · 78 %</span></div>
+        </div>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Boutons</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 500">Continuer</button>
+          <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #8190a5; background: #fff; color: #0f172a; font-size: 14px; font-weight: 500">Annuler</button>
+          <button style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: transparent; color: #4f46e5; font-size: 14px; font-weight: 500">Voir tout</button>
+          <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #e11d48; color: #fff; font-size: 14px; font-weight: 500">Supprimer</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px">
+          <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 500; outline: 2px solid #6366f1; outline-offset: 2px">Focus clavier</button>
+          <button disabled style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #e2e8f0; color: #64748b; font-size: 14px; font-weight: 500">Désactivé</button>
+          <button style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; box-sizing: border-box"></span>Envoi…</button>
+        </div>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Champs</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 13px; font-weight: 500">
+          <label style="display: flex; flex-direction: column; gap: 6px">Titre<input value="Python débutant" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #8190a5; font-size: 15px; font-weight: 400"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px">Titre (focus)<input value="Python déb" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #8190a5; outline: 2px solid #6366f1; outline-offset: 2px; font-size: 15px; font-weight: 400"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; color: #be123c">E-mail<input value="sara@" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #e11d48; font-size: 15px; font-weight: 400; color: #0f172a"><span style="font-weight: 400; font-size: 12px; display: inline-flex; gap: 4px; align-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>Adresse e-mail invalide.</span></label>
+          <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 22px">
+            <label style="display: flex; align-items: center; gap: 10px; font-weight: 400"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #4f46e5">Requis pour le certificat</label>
+            <label style="display: flex; align-items: center; gap: 10px; font-weight: 400"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #4f46e5">Bonne réponse</label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT -->
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 24px">
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Statuts · toujours icône + mot</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 500">
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Brouillon</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #ecfdf5; color: #047857"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Publiée</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>Archivée</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #3730a3"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Envoi 62 %</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #fffbeb; color: #b45309"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>En traitement</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #ecfdf5; color: #047857"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Prête</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #fff1f2; color: #be123c"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Échec</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #ecfdf5; color: #047857"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Juste</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #fff1f2; color: #be123c"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>Faux</span>
+          <span style="display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #3730a3"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 22V4a1 1 0 0 1 1-1h13l-2 4 2 4H5"/></svg>Requis</span>
+        </div>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Progression</h2>
+        <div style="display: flex; align-items: center; gap: 24px">
+          <div role="img" aria-label="62 % terminé" style="width: 72px; height: 72px; border-radius: 999px; background: conic-gradient(#4f46e5 0 62%, #e2e8f0 62% 100%); display: flex; align-items: center; justify-content: center; flex: none">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">62 %</span>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+            <div><div style="display: flex; justify-content: space-between"><span>Formation</span><span style="font-variant-numeric: tabular-nums">62 %</span></div><div style="height: 8px; border-radius: 999px; background: #e2e8f0; margin-top: 6px"><div style="width: 62%; height: 8px; border-radius: 999px; background: #4f46e5"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between"><span>Terminée</span><span>100 %</span></div><div style="height: 8px; border-radius: 999px; background: #059669; margin-top: 6px"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">Carte formation</h2>
+        <article style="width: 290px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.08)">
+          <div style="height: 140px; background: #4f46e5; color: #eef2ff; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700">PY</div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Python débutant</h3><span style="font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; display: inline-flex; gap: 4px; align-items: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>En cours</span></div>
+            <p style="margin: 0; font-size: 13px; color: #475569">3 chapitres · 52 min</p>
+            <div style="height: 8px; border-radius: 999px; background: #e2e8f0"><div style="width: 62%; height: 8px; border-radius: 999px; background: #4f46e5"></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+        <h2 style="margin: 0 0 16px; font-size: 15px">États</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 12px; align-items: center"><div style="width: 48px; height: 48px; border-radius: 8px; background: #e2e8f0"></div><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><div style="height: 10px; width: 70%; border-radius: 6px; background: #e2e8f0"></div><div style="height: 10px; width: 40%; border-radius: 6px; background: #f8fafc"></div></div><span style="font-size: 12px; color: #64748b">chargement</span></div>
+          <div style="padding: 14px 16px; border-radius: 12px; background: #fff1f2; font-size: 14px; color: #be123c; display: flex; justify-content: space-between; align-items: center; gap: 12px"><span>Impossible de charger les formations.</span><button style="min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #e11d48; background: #fff; color: #be123c; font-size: 13px; font-weight: 500">Réessayer</button></div>
+          <div role="status" style="align-self: flex-start; padding: 12px 16px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; color: #0f172a; font-size: 14px; display: inline-flex; gap: 10px; align-items: center; box-shadow: 0 10px 24px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.08)"><span style="color: #059669; display: inline-flex"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Vidéo validée</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px">
+    <h2 style="margin: 0 0 16px; font-size: 15px">Navigation</h2>
+    <div style="display: flex; gap: 24px; align-items: flex-start">
+      <div style="flex: 1; border: 1px solid #e2e8f0; border-radius: 12px; overflow: visible; position: relative">
+        <header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #e2e8f0">
+          <div style="display: flex; align-items: center; gap: 24px">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 8px; background: #4f46e5; color: #fff; align-items: center; justify-content: center; font-size: 14px">U</span>Académie</div>
+            <nav style="display: flex; gap: 18px; font-size: 14px; font-weight: 500"><a href="#" style="color: #4f46e5; text-decoration: none">Mes formations</a><a href="#" style="color: #475569; text-decoration: none">Catalogue</a></nav>
+          </div>
+          <button aria-label="Mon compte" aria-expanded="true" style="width: 36px; height: 36px; border-radius: 999px; border: 0; background: #eef2ff; color: #3730a3; font-weight: 600; font-size: 13px">SA</button>
+        </header>
+        <div style="height: 120px; background: #f8fafc; border-radius: 0 0 12px 12px"></div>
+        <div role="menu" style="position: absolute; top: 56px; inset-inline-end: 16px; width: 220px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 24px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.08); padding: 8px; font-size: 14px">
+          <div style="padding: 8px 10px"><b style="display: block">Sara Amrani</b><span style="font-size: 12px; color: #64748b">apprenante</span></div>
+          <div style="height: 1px; background: #e2e8f0; margin: 4px 0"></div>
+          <button role="menuitem" style="width: 100%; text-align: start; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: #f8fafc; color: #0f172a; font-size: 14px">Se déconnecter</button>
+        </div>
+        <p style="margin: 0; padding: 8px 20px; font-size: 12px; color: #64748b">Apprenant · « Mes formations » est l'accueil</p>
+      </div>
+      <div style="flex: 0 0 360px; display: flex; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; height: 232px">
+        <nav aria-label="Admin" style="width: 180px; background: #0f172a; color: #cbd5e1; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+          <div style="display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; margin-bottom: 12px"><span style="display: inline-flex; width: 26px; height: 26px; border-radius: 8px; background: #4f46e5; align-items: center; justify-content: center">U</span>Académie · Admin</div>
+          <a href="#" style="padding: 8px 10px; border-radius: 8px; background: #1e293b; color: #fff; text-decoration: none; font-weight: 500">Formations</a>
+          <a href="#" style="padding: 8px 10px; border-radius: 8px; color: #cbd5e1; text-decoration: none">Se déconnecter</a>
+        </nav>
+        <div style="flex: 1; background: #f8fafc; padding: 16px; font-size: 12px; color: #64748b">Admin · barre latérale ; sur mobile, menu en haut</div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

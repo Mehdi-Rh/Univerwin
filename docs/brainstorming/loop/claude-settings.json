@@ -1,0 +1,26 @@
+{
+  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git rebase:*)",
+      "Bash(git reset:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(gh:*)",
+      "Read(**/node_modules/**)",
+      "Read(**/pnpm-lock.yaml)",
+      "Read(**/dist/**)",
+      "Read(**/build/**)",
+      "Read(**/.turbo/**)"
+    ]
+  },
+  "enabledPlugins": {
+    "vercel@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false
+  }
+}

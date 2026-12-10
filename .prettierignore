@@ -3,3 +3,5 @@ pnpm-lock.yaml
 apps/api/src/shared/db/types.ts
 # Hand-written deliverable docs, formatted by hand
 *.md
+# Working notes and mockup sources, kept as they were written
+docs/brainstorming/

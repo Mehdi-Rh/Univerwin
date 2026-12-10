@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer, type ViteDevServer } from 'vite';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const shots = path.resolve(webRoot, '../../docs/screens');
+const shots = path.resolve(webRoot, '../../docs/for-ai/design/screens');
 
 let server: ViteDevServer;
 let base: string;

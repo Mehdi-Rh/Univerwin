@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer, type ViteDevServer } from 'vite';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const shots = path.resolve(webRoot, '../../docs/screens');
+const shots = path.resolve(webRoot, '../../docs/for-ai/design/screens');
 const clip = readFileSync(path.resolve(webRoot, '../../seed/media/clip-45s.mp4'));
 
 /** Like MinIO: answers range requests with 206, so the video can seek. */
