@@ -36,11 +36,12 @@ The browser only reports its position; the server decides what counts ([`progres
 - A report past an unanswered in-video quiz is cut at the quiz's second and answered with `quiz_not_answered`.
 - A video is **completed** once the credit reaches **90 %** of its duration; completion is permanent. After that, the learner may seek freely to revise.
 - Concurrent reports for the same video are serialised by a row lock (`SELECT … FOR UPDATE`).
-- **Consistency:** progress, attempts and certificates are strict (one transaction, one row lock); statistics may be slightly stale.
+- **CP at the core, AP at the edges:** progress, attempts and certificates are strict (one transaction, one row lock); if the session store is down, requests are refused. Statistics and catalogues may be slightly stale.
+- **No outbox:** a job is queued after the commit; jobs are safe to run twice, and a certificate that is missing is queued again on read.
 
 ## Statistics
 
-Computed by SQL at read time, only from `video_progress` and `quiz_attempts`, counting only live, ready content.
+Computed by SQL at read time ([`stats/`](apps/api/src/modules/stats)), only from `video_progress` and `quiz_attempts`, counting only live, ready content. Shares are whole percents, rounded to the nearest, and empty when nobody counts yet.
 - **Course progress %** = (completed videos + passed required quizzes) / (videos + required quizzes), rounded down. The same formula for the learner and the admin.
 - **Enrolled** = enrolments of the course.
 - **Active (7 days)** = enrolled learners with a progress report or a quiz attempt on the course in the last 7 days.
